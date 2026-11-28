@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from support_agent.rag.embeddings import EmbeddingService
-from support_agent.rag.schemas import KnowledgeChunk
+from support_agent.rag.schemas import DocumentLanguage, KnowledgeChunk
 
 
 @dataclass(frozen=True)
@@ -19,10 +19,23 @@ class InMemorySemanticSearch:
         self.chunks = list(chunks)
         self.chunk_embeddings = self.embedding_service.embed_chunks(self.chunks)
 
-    def search(self, query: str, limit: int = 3) -> list[SearchResult]:
+    def search(
+        self, query: str, limit: int = 3, language: DocumentLanguage | None = None
+    ) -> list[SearchResult]:
         if limit < 1:
             raise ValueError("Search limit must be at least 1.")
-        if not self.chunks:
+
+        candidate_pairs = [
+            (chunk, chunk_embedding)
+            for chunk, chunk_embedding in zip(
+                self.chunks,
+                self.chunk_embeddings,
+                strict=True,
+            )
+            if language is None or chunk.language is language
+        ]
+
+        if not candidate_pairs:
             return []
 
         query_embedding = self.embedding_service.embed_query(query)
@@ -35,11 +48,7 @@ class InMemorySemanticSearch:
                     chunk_embedding,
                 ),
             )
-            for chunk, chunk_embedding in zip(
-                self.chunks,
-                self.chunk_embeddings,
-                strict=True,
-            )
+            for chunk, chunk_embedding in candidate_pairs
         ]
         results.sort(
             key=lambda result: result.score,

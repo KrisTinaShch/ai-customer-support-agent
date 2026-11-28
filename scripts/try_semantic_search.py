@@ -4,6 +4,7 @@ from support_agent.rag.chunking import chunk_markdown_document
 from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.loaders import load_knowledge_base
 from support_agent.rag.search import InMemorySemanticSearch
+from support_agent.rag.schemas import DocumentLanguage
 
 KNOWLEDGE_BASE_PATH = Path("knowledge_base")
 
@@ -22,11 +23,14 @@ def main() -> None:
         embedding_service=embedding_service,
     )
 
+    language = DocumentLanguage(input("Enter language (en/bg): ").strip().lower())
+
     query = input("Enter a question: ")
 
     results = search_engine.search(
         query=query,
         limit=3,
+        language=language,
     )
 
     print(f"\nQuery: {query}\n")
