@@ -1,0 +1,122 @@
+version: "1.0"
+
+questions:
+  - question_id: en-returns-opened-card
+    language: en
+    query: I opened the memory card package but changed my mind. Can I return it?
+    relevant_chunk_ids:
+      - "returns-policy-en:1"
+
+  - question_id: bg-returns-wrong-product
+    language: bg
+    query: Получих грешен продукт. Каква информация трябва да изпратя на поддръжката?
+    relevant_chunk_ids:
+      - "returns-policy-bg:2"
+
+  - question_id: en-shipping-address
+    language: en
+    query: Can I change my delivery address after the parcel has been given to the carrier?
+    relevant_chunk_ids:
+      - "shipping-policy-en:4"
+
+  - question_id: bg-shipping-tracking
+    language: bg
+    query: Поръчката е изпратена, но номерът за проследяване още не показва информация. Нормално ли е?
+    relevant_chunk_ids:
+      - "shipping-policy-bg:3"
+
+  - question_id: en-shipping-lost
+    language: en
+    query: The tracking has not changed for ten business days. Could my shipment be lost?
+    relevant_chunk_ids:
+      - "shipping-policy-en:5"
+
+  - question_id: bg-shipping-cost
+    language: bg
+    query: При каква стойност на поръчката стандартната доставка е безплатна?
+    relevant_chunk_ids:
+      - "shipping-policy-bg:2"
+
+  - question_id: en-warranty-liquid
+    language: en
+    query: I spilled water on my light. Is this damage covered by the warranty?
+    relevant_chunk_ids:
+      - "warranty-policy-en:1"
+
+  - question_id: bg-warranty-claim
+    language: bg
+    query: Какви данни и снимки трябва да предоставя за гаранционна заявка?
+    relevant_chunk_ids:
+      - "warranty-policy-bg:2"
+
+  - question_id: en-warranty-replacement
+    language: en
+    query: What happens if my defective product cannot be repaired?
+    relevant_chunk_ids:
+      - "warranty-policy-en:4"
+
+  - question_id: bg-warranty-data
+    language: bg
+    query: Трябва ли да извадя картата с памет, преди да изпратя камерата за ремонт?
+    relevant_chunk_ids:
+      - "warranty-policy-bg:5"
+
+  - question_id: en-payments-duplicate
+    language: en
+    query: My card shows two completed charges for one order. What should I do?
+    relevant_chunk_ids:
+      - "payments-policy-en:3"
+
+  - question_id: bg-payments-declined
+    language: bg
+    query: Плащането с картата ми беше отказано. Какви могат да бъдат причините?
+    relevant_chunk_ids:
+      - "payments-policy-bg:2"
+
+  - question_id: en-payments-invoice
+    language: en
+    query: Which company details must I provide to receive a business invoice?
+    relevant_chunk_ids:
+      - "payments-policy-en:4"
+
+  - question_id: bg-payments-refund-method
+    language: bg
+    query: Може ли възстановената сума да бъде изпратена към друга карта?
+    relevant_chunk_ids:
+      - "payments-policy-bg:5"
+
+  - question_id: en-compatibility-microsd
+    language: en
+    query: Will the 128 GB card fit a camera that only accepts microSD cards?
+    relevant_chunk_ids:
+      - "accessory-compatibility-en:5"
+
+  - question_id: bg-compatibility-tripod
+    language: bg
+    query: Мога ли да поставя смартфон директно върху карбоновия статив?
+    relevant_chunk_ids:
+      - "accessory-compatibility-bg:3"
+
+  - question_id: en-compatibility-background
+    language: en
+    query: Can the included support system hold a background that is 280 cm wide?
+    relevant_chunk_ids:
+      - "accessory-compatibility-en:2"
+
+  - question_id: bg-compatibility-light
+    language: bg
+    query: Може ли осветителният комплект Luma Pro да работи с батерии?
+    relevant_chunk_ids:
+      - "accessory-compatibility-bg:1"
+
+  - question_id: en-compatibility-reflector
+    language: en
+    query: Which colored surfaces are included with the collapsible reflector?
+    relevant_chunk_ids:
+      - "accessory-compatibility-en:4"
+
+  - question_id: bg-compatibility-general
+    language: bg
+    query: Какво трябва да проверя, за да разбера дали един аксесоар е съвместим с камерата ми?
+    relevant_chunk_ids:
+      - "accessory-compatibility-bg:0"
