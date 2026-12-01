@@ -41,3 +41,25 @@ def reciprocal_rank_at_k(
             return 1 / rank
 
     return 0.0
+
+
+def hit_rate_at_k(
+    retrieved_chunk_ids: Sequence[str],
+    relevant_chunk_ids: Collection[str],
+    k: int,
+) -> float:
+    if k < 1:
+        raise ValueError("K must be greater than zero.")
+
+    relevant_ids = set(relevant_chunk_ids)
+
+    if not relevant_ids:
+        raise ValueError("Relevant chunk IDs must not be empty.")
+
+    retrieved_at_k = set(retrieved_chunk_ids[:k])
+    found_relevant_ids = retrieved_at_k & relevant_ids
+
+    if found_relevant_ids:
+        return 1.0
+
+    return 0.0
