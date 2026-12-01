@@ -3,8 +3,8 @@ from pathlib import Path
 from support_agent.rag.chunking import chunk_markdown_document
 from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.loaders import load_knowledge_base
-from support_agent.rag.search import InMemorySemanticSearch
 from support_agent.rag.schemas import DocumentLanguage
+from support_agent.rag.search import InMemorySemanticSearch
 
 KNOWLEDGE_BASE_PATH = Path("knowledge_base")
 

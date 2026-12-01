@@ -37,3 +37,21 @@ class RetrievalEvaluationDataset(BaseModel):
             )
 
         return self
+
+
+class RetrievalEvaluationQuestionResult(BaseModel):
+    question_id: str = Field(min_length=1)
+    language: DocumentLanguage
+    retrieved_chunk_ids: list[str]
+    relevant_chunk_ids: list[str] = Field(min_length=1)
+    recall_at_k: float = Field(ge=0.0, le=1.0)
+    reciprocal_rank_at_k: float = Field(ge=0.0, le=1.0)
+    hit_rate_at_k: float = Field(ge=0.0, le=1.0)
+
+
+class RetrievalEvaluationReport(BaseModel):
+    k: int = Field(gt=0)
+    mean_recall_at_k: float = Field(ge=0.0, le=1.0)
+    mrr_at_k: float = Field(ge=0.0, le=1.0)
+    hit_rate_at_k: float = Field(ge=0.0, le=1.0)
+    question_results: list[RetrievalEvaluationQuestionResult] = Field(min_length=1)
