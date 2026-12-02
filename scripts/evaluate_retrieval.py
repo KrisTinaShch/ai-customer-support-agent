@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 from time import perf_counter
 
+from support_agent.rag.qdrant import create_qdrant_client
 from support_agent.evaluation.loaders import (
     load_retrieval_evaluation_dataset,
 )
@@ -14,7 +15,10 @@ from support_agent.rag.embeddings import (
     EmbeddingService,
 )
 from support_agent.rag.loaders import load_knowledge_base
-from support_agent.rag.search import InMemorySemanticSearch
+from support_agent.rag.search import (
+    InMemorySemanticSearch,
+    QdrantSemanticSearch,
+)
 
 KNOWLEDGE_BASE_PATH = Path("knowledge_base")
 EVALUATION_DATASET_PATH = Path("evaluation/retrieval_questions.yaml")
@@ -22,6 +26,12 @@ EVALUATION_DATASET_PATH = Path("evaluation/retrieval_questions.yaml")
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate semantic retrieval quality.")
+    parser.add_argument(
+        "--backend",
+        choices=("memory", "qdrant"),
+        default="memory",
+        help="Retrieval backend to evaluate.",
+    )
     parser.add_argument(
         "--model",
         default=DEFAULT_MODEL_NAME,
@@ -50,27 +60,54 @@ def main() -> None:
     embedding_service = EmbeddingService(
         model_name=args.model,
     )
-    search_engine = InMemorySemanticSearch(
-        chunks=chunks,
-        embedding_service=embedding_service,
-    )
 
-    indexing_seconds = perf_counter() - indexing_started_at
+    client = None
+
+    if args.backend == "memory":
+        indexing_started_at = perf_counter()
+
+        search_engine = InMemorySemanticSearch(
+            chunks=chunks,
+            embedding_service=embedding_service,
+        )
+
+        indexing_seconds = perf_counter() - indexing_started_at
+    else:
+        if args.model != DEFAULT_MODEL_NAME:
+            raise ValueError(
+                f"The Qdrant collection is indexed with {DEFAULT_MODEL_NAME}."
+            )
+
+        client = create_qdrant_client()
+        search_engine = QdrantSemanticSearch(
+            client=client,
+            embedding_service=embedding_service,
+        )
+        indexing_seconds = None
+
     evaluation_started_at = perf_counter()
-    report = run_retrieval_evaluation(
-        search_engine=search_engine,
-        dataset=dataset,
-        chunks=chunks,
-        k=args.k,
-    )
+
+    try:
+        report = run_retrieval_evaluation(
+            search_engine=search_engine,
+            dataset=dataset,
+            chunks=chunks,
+            k=args.k,
+        )
+    finally:
+        if client is not None:
+            client.close()
+
     evaluation_seconds = perf_counter() - evaluation_started_at
     average_query_latency_ms = evaluation_seconds / len(report.question_results) * 1000
     print("\nRetrieval evaluation")
+    print(f"Backend: {args.backend}")
     print(f"Model: {args.model}")
     print(f"Questions: {len(report.question_results)}")
     print(f"Documents: {len(documents)}")
     print(f"Chunks: {len(chunks)}")
-    print(f"Indexing time: {indexing_seconds:.3f} s")
+    if indexing_seconds is not None:
+        print(f"Indexing time: {indexing_seconds:.3f} s")
     print(f"Evaluation time: {evaluation_seconds:.3f} s")
     print(f"Average query latency: {average_query_latency_ms:.2f} ms")
     print(f"K: {report.k}")
