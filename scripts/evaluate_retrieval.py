@@ -1,4 +1,6 @@
+import argparse
 from pathlib import Path
+from time import perf_counter
 
 from support_agent.evaluation.loaders import (
     load_retrieval_evaluation_dataset,
@@ -7,38 +9,69 @@ from support_agent.evaluation.runner import (
     run_retrieval_evaluation,
 )
 from support_agent.rag.chunking import chunk_markdown_document
-from support_agent.rag.embeddings import EmbeddingService
+from support_agent.rag.embeddings import (
+    DEFAULT_MODEL_NAME,
+    EmbeddingService,
+)
 from support_agent.rag.loaders import load_knowledge_base
 from support_agent.rag.search import InMemorySemanticSearch
 
 KNOWLEDGE_BASE_PATH = Path("knowledge_base")
 EVALUATION_DATASET_PATH = Path("evaluation/retrieval_questions.yaml")
-K = 3
+
+
+def parse_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Evaluate semantic retrieval quality.")
+    parser.add_argument(
+        "--model",
+        default=DEFAULT_MODEL_NAME,
+        help="Sentence Transformers model name.",
+    )
+    parser.add_argument(
+        "--k",
+        type=int,
+        default=3,
+        help="Number of search results to evaluate.",
+    )
+
+    return parser.parse_args()
 
 
 def main() -> None:
+    args = parse_arguments()
     documents = load_knowledge_base(KNOWLEDGE_BASE_PATH)
     chunks = [
         chunk for document in documents for chunk in chunk_markdown_document(document)
     ]
     dataset = load_retrieval_evaluation_dataset(EVALUATION_DATASET_PATH)
 
-    embedding_service = EmbeddingService()
+    indexing_started_at = perf_counter()
+
+    embedding_service = EmbeddingService(
+        model_name=args.model,
+    )
     search_engine = InMemorySemanticSearch(
         chunks=chunks,
         embedding_service=embedding_service,
     )
 
+    indexing_seconds = perf_counter() - indexing_started_at
+    evaluation_started_at = perf_counter()
     report = run_retrieval_evaluation(
         search_engine=search_engine,
         dataset=dataset,
-        k=K,
+        k=args.k,
     )
-
+    evaluation_seconds = perf_counter() - evaluation_started_at
+    average_query_latency_ms = evaluation_seconds / len(report.question_results) * 1000
     print("\nRetrieval evaluation")
+    print(f"Model: {args.model}")
     print(f"Questions: {len(report.question_results)}")
     print(f"Documents: {len(documents)}")
     print(f"Chunks: {len(chunks)}")
+    print(f"Indexing time: {indexing_seconds:.3f} s")
+    print(f"Evaluation time: {evaluation_seconds:.3f} s")
+    print(f"Average query latency: {average_query_latency_ms:.2f} ms")
     print(f"K: {report.k}")
     print(f"Mean Recall@{report.k}: {report.mean_recall_at_k:.4f}")
     print(f"MRR@{report.k}: {report.mrr_at_k:.4f}")
@@ -83,10 +116,6 @@ def main() -> None:
             print(f"  Expected: {result.relevant_chunk_ids}")
             print(f"  Retrieved: {result.retrieved_chunk_ids}")
 
-    for result in missed_results:
-        print(f"- {result.question_id}")
-        print(f"  Expected: {result.relevant_chunk_ids}")
-        print(f"  Retrieved: {result.retrieved_chunk_ids}")
 
 
 if __name__ == "__main__":
