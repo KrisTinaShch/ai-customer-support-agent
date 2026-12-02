@@ -1,0 +1,90 @@
+from collections.abc import Sequence
+from uuid import NAMESPACE_URL, uuid5
+
+from qdrant_client import QdrantClient, models
+
+from support_agent.core.config import Settings
+from support_agent.rag.schemas import KnowledgeChunk
+
+EMBEDDING_DIMENSION = 384
+
+
+def create_qdrant_client() -> QdrantClient:
+    settings = Settings()
+
+    return QdrantClient(url=settings.qdrant_url)
+
+
+def ensure_knowledge_collection(client: QdrantClient) -> None:
+    settings = Settings()
+
+    if client.collection_exists(settings.qdrant_collection_name):
+        return
+
+    client.create_collection(
+        collection_name=settings.qdrant_collection_name,
+        vectors_config=models.VectorParams(
+            size=EMBEDDING_DIMENSION,
+            distance=models.Distance.COSINE,
+        ),
+    )
+
+
+def build_qdrant_point(
+    chunk: KnowledgeChunk,
+    vector: Sequence[float],
+) -> models.PointStruct:
+    if len(vector) != EMBEDDING_DIMENSION:
+        raise ValueError(
+            f"Vector must contain {EMBEDDING_DIMENSION} values, "
+            f"but received {len(vector)}."
+        )
+    point_id = str(uuid5(NAMESPACE_URL, chunk.chunk_id))
+    return models.PointStruct(
+        id=point_id,
+        vector=list(vector),
+        payload={
+            "chunk_id": chunk.chunk_id,
+            "document_id": chunk.document_id,
+            "source_id": chunk.source_id,
+            "language": chunk.language.value,
+            "category": chunk.category.value,
+            "document_title": chunk.document_title,
+            "section_title": chunk.section_title,
+            "chunk_index": chunk.chunk_index,
+            "version": chunk.version,
+            "updated_at": chunk.updated_at.isoformat(),
+            "content": chunk.content,
+            "source_path": str(chunk.source_path),
+        },
+    )
+
+
+def upsert_knowledge_chunks(
+    client: QdrantClient,
+    chunks: Sequence[KnowledgeChunk],
+    vectors: Sequence[Sequence[float]],
+) -> int:
+
+    if len(chunks) != len(vectors):
+        raise ValueError("The number of chunks must match the number of vectors.")
+
+    if not chunks:
+        return 0
+
+    ensure_knowledge_collection(client)
+
+    points = [
+        build_qdrant_point(chunk, vector)
+        for chunk, vector in zip(chunks, vectors, strict=True)
+    ]
+
+    settings = Settings()
+
+    client.upsert(
+        collection_name=settings.qdrant_collection_name,
+        points=points,
+        wait=True,
+    )
+
+    return len(points)

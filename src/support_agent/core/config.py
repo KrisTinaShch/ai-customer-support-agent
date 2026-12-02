@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5432
 
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_collection_name: str = "knowledge_chunks"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

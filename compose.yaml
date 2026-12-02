@@ -23,5 +23,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
 volumes:
   postgres_data:
+  qdrant_data:

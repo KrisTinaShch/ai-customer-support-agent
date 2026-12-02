@@ -117,6 +117,5 @@ def main() -> None:
             print(f"  Retrieved: {result.retrieved_chunk_ids}")
 
 
-
 if __name__ == "__main__":
     main()
