@@ -15,18 +15,40 @@ def create_qdrant_client() -> QdrantClient:
     return QdrantClient(url=settings.qdrant_url)
 
 
-def ensure_knowledge_collection(client: QdrantClient) -> None:
-    settings = Settings()
+def ensure_language_payload_index(
+    client: QdrantClient,
+    collection_name: str,
+) -> None:
+    collection_info = client.get_collection(collection_name)
+    payload_schema = collection_info.payload_schema or {}
 
-    if client.collection_exists(settings.qdrant_collection_name):
+    if "language" in payload_schema:
         return
 
-    client.create_collection(
-        collection_name=settings.qdrant_collection_name,
-        vectors_config=models.VectorParams(
-            size=EMBEDDING_DIMENSION,
-            distance=models.Distance.COSINE,
-        ),
+    client.create_payload_index(
+        collection_name=collection_name,
+        field_name="language",
+        field_schema=models.PayloadSchemaType.KEYWORD,
+        wait=True,
+    )
+
+
+def ensure_knowledge_collection(client: QdrantClient) -> None:
+    settings = Settings()
+    collection_name = settings.qdrant_collection_name
+
+    if not client.collection_exists(collection_name):
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config=models.VectorParams(
+                size=EMBEDDING_DIMENSION,
+                distance=models.Distance.COSINE,
+            ),
+        )
+
+    ensure_language_payload_index(
+        client=client,
+        collection_name=collection_name,
     )
 
 
