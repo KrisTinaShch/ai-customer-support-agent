@@ -2,7 +2,6 @@ import argparse
 from pathlib import Path
 from time import perf_counter
 
-from support_agent.rag.qdrant import create_qdrant_client
 from support_agent.evaluation.loaders import (
     load_retrieval_evaluation_dataset,
 )
@@ -15,6 +14,7 @@ from support_agent.rag.embeddings import (
     EmbeddingService,
 )
 from support_agent.rag.loaders import load_knowledge_base
+from support_agent.rag.qdrant import create_qdrant_client
 from support_agent.rag.search import (
     InMemorySemanticSearch,
     QdrantSemanticSearch,
@@ -54,8 +54,6 @@ def main() -> None:
         chunk for document in documents for chunk in chunk_markdown_document(document)
     ]
     dataset = load_retrieval_evaluation_dataset(EVALUATION_DATASET_PATH)
-
-    indexing_started_at = perf_counter()
 
     embedding_service = EmbeddingService(
         model_name=args.model,

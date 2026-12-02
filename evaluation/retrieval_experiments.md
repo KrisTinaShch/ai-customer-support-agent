@@ -23,6 +23,21 @@ Model cards:
 - [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small)
 - [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base)
 
+## Retrieval backend comparison
+
+| Backend | Persistent storage | Startup indexing | Recall@3 | MRR@3 | Hit Rate@3 | Query latency |
+|---|---|---:|---:|---:|---:|---:|
+| In-memory | No | 0.698 s | 1.000 | 0.950 | 1.000 | 11.61 ms |
+| Qdrant | Yes | Pre-indexed | 1.000 | 0.950 | 1.000 | 21.69 ms |
+
+Both backends produced identical retrieval results. Qdrant added
+approximately 10 ms of local HTTP overhead per query, but it provides
+persistent vector storage, payload filtering, and a production-ready
+path for scaling beyond the current knowledge base.
+
+Qdrant is selected as the production retrieval backend. The in-memory
+backend remains available as a lightweight experimental baseline.
+
 ## Error analysis
 
 The small model ranked the relevant chunk second for two Bulgarian
