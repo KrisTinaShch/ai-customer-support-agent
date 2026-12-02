@@ -60,6 +60,7 @@ def main() -> None:
     report = run_retrieval_evaluation(
         search_engine=search_engine,
         dataset=dataset,
+        chunks=chunks,
         k=args.k,
     )
     evaluation_seconds = perf_counter() - evaluation_started_at

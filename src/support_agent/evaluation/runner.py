@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from statistics import fmean
 
 from support_agent.evaluation.metrics import (
@@ -13,12 +14,14 @@ from support_agent.evaluation.schemas import (
 from support_agent.evaluation.validation import (
     validate_retrieval_evaluation_references,
 )
-from support_agent.rag.search import InMemorySemanticSearch
+from support_agent.rag.schemas import KnowledgeChunk
+from support_agent.rag.search import SemanticSearch
 
 
 def run_retrieval_evaluation(
-    search_engine: InMemorySemanticSearch,
+    search_engine: SemanticSearch,
     dataset: RetrievalEvaluationDataset,
+    chunks: Sequence[KnowledgeChunk],
     k: int,
 ) -> RetrievalEvaluationReport:
 
@@ -27,7 +30,7 @@ def run_retrieval_evaluation(
 
     validate_retrieval_evaluation_references(
         dataset=dataset,
-        chunks=search_engine.chunks,
+        chunks=chunks,
     )
 
     question_results: list[RetrievalEvaluationQuestionResult] = []

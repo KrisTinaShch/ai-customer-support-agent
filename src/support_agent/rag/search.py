@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 from qdrant_client import QdrantClient, models
 
@@ -13,6 +14,15 @@ from support_agent.rag.schemas import DocumentLanguage, KnowledgeChunk
 class SearchResult:
     chunk: KnowledgeChunk
     score: float
+
+
+class SemanticSearch(Protocol):
+    def search(
+        self,
+        query: str,
+        limit: int = 3,
+        language: DocumentLanguage | None = None,
+    ) -> list[SearchResult]: ...
 
 
 class InMemorySemanticSearch:

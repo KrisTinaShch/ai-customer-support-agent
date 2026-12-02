@@ -63,7 +63,8 @@ def test_run_retrieval_evaluation_builds_report() -> None:
     )
 
     search_engine = Mock(spec=InMemorySemanticSearch)
-    search_engine.chunks = [
+
+    chunks = [
         correct_first,
         correct_second,
         wrong,
@@ -82,6 +83,7 @@ def test_run_retrieval_evaluation_builds_report() -> None:
     report = run_retrieval_evaluation(
         search_engine=search_engine,
         dataset=dataset,
+        chunks=chunks,
         k=2,
     )
 
@@ -127,6 +129,7 @@ def test_run_retrieval_evaluation_rejects_non_positive_k() -> None:
         run_retrieval_evaluation(
             search_engine=search_engine,
             dataset=dataset,
+            chunks=[],
             k=0,
         )
 
