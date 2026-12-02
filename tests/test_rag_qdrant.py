@@ -1,6 +1,10 @@
 from datetime import date
 from pathlib import Path
+from unittest.mock import Mock
 
+from qdrant_client import QdrantClient, models
+
+from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.qdrant import (
     EMBEDDING_DIMENSION,
     build_qdrant_point,
@@ -11,22 +15,26 @@ from support_agent.rag.schemas import (
     DocumentLanguage,
     KnowledgeChunk,
 )
+from support_agent.rag.search import QdrantSemanticSearch
 
 
-def _make_chunk() -> KnowledgeChunk:
+def _make_chunk(
+    chunk_id: str = "shipping-policy-en:3",
+    language: DocumentLanguage = DocumentLanguage.ENGLISH,
+) -> KnowledgeChunk:
     return KnowledgeChunk(
-        chunk_id="shipping-policy-en:3",
-        document_id="shipping-policy-en",
-        source_id="shipping",
-        language=DocumentLanguage.ENGLISH,
+        chunk_id=chunk_id,
+        document_id=f"document-{chunk_id}",
+        source_id=f"source-{chunk_id}",
+        language=language,
         category=DocumentCategory.POLICY,
-        document_title="Shipping and delivery",
-        section_title="Order tracking",
+        document_title="Test document",
+        section_title="Test section",
         chunk_index=3,
         version="1.0",
         updated_at=date(2026, 11, 28),
-        content="A tracking number is sent after dispatch.",
-        source_path=Path("knowledge_base/policies/shipping.en.md"),
+        content=f"Content for {chunk_id}",
+        source_path=Path(f"{chunk_id}.md"),
     )
 
 
@@ -49,3 +57,56 @@ def test_qdrant_point_payload_round_trip() -> None:
     )
 
     assert repeated_point.id == point.id
+
+
+def test_qdrant_search_uses_language_filter() -> None:
+    chunk = _make_chunk(
+        chunk_id="bulgarian-result",
+        language=DocumentLanguage.BULGARIAN,
+    )
+    query_vector = [1.0, 0.0]
+
+    embedding_service = Mock(spec=EmbeddingService)
+    embedding_service.embed_query.return_value = query_vector
+
+    point = Mock(
+        payload=chunk.model_dump(mode="json"),
+        score=0.93,
+    )
+
+    client = Mock(spec=QdrantClient)
+    client.query_points.return_value = Mock(points=[point])
+
+    search_engine = QdrantSemanticSearch(
+        client=client,
+        embedding_service=embedding_service,
+        collection_name="test-collection",
+    )
+
+    results = search_engine.search(
+        query="тестов въпрос",
+        limit=3,
+        language=DocumentLanguage.BULGARIAN,
+    )
+
+    assert results[0].chunk == chunk
+    assert results[0].score == 0.93
+
+    embedding_service.embed_query.assert_called_once_with("тестов въпрос")
+
+    query_arguments = client.query_points.call_args.kwargs
+
+    assert query_arguments["collection_name"] == "test-collection"
+    assert query_arguments["query"] == query_vector
+    assert query_arguments["with_payload"] is True
+    assert query_arguments["limit"] == 3
+
+    query_filter = query_arguments["query_filter"]
+
+    assert query_filter.must is not None
+
+    language_condition = query_filter.must[0]
+
+    assert isinstance(language_condition, models.FieldCondition)
+    assert language_condition.key == "language"
+    assert language_condition.match == models.MatchValue(value="bg")

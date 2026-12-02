@@ -77,10 +77,11 @@ class QdrantSemanticSearch:
         self,
         client: QdrantClient,
         embedding_service: EmbeddingService,
+        collection_name: str | None = None,
     ) -> None:
         self.client = client
         self.embedding_service = embedding_service
-        self.collection_name = Settings().qdrant_collection_name
+        self.collection_name = collection_name or Settings().qdrant_collection_name
 
     def search(
         self,
