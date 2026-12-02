@@ -88,3 +88,12 @@ def upsert_knowledge_chunks(
     )
 
     return len(points)
+
+
+def parse_knowledge_chunk_payload(
+    payload: dict[str, object] | None,
+) -> KnowledgeChunk:
+    if payload is None:
+        raise ValueError("Qdrant point does not contain a payload.")
+
+    return KnowledgeChunk.model_validate(payload)

@@ -1,7 +1,11 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from qdrant_client import QdrantClient, models
+
+from support_agent.core.config import Settings
 from support_agent.rag.embeddings import EmbeddingService
+from support_agent.rag.qdrant import parse_knowledge_chunk_payload
 from support_agent.rag.schemas import DocumentLanguage, KnowledgeChunk
 
 
@@ -65,4 +69,58 @@ class InMemorySemanticSearch:
         return sum(
             left_value * right_value
             for left_value, right_value in zip(left, right, strict=True)
+        )
+
+
+class QdrantSemanticSearch:
+    def __init__(
+        self,
+        client: QdrantClient,
+        embedding_service: EmbeddingService,
+    ) -> None:
+        self.client = client
+        self.embedding_service = embedding_service
+        self.collection_name = Settings().qdrant_collection_name
+
+    def search(
+        self,
+        query: str,
+        limit: int = 3,
+        language: DocumentLanguage | None = None,
+    ) -> list[SearchResult]:
+        if limit < 1:
+            raise ValueError("Search limit must be at least 1.")
+
+        query_embedding = self.embedding_service.embed_query(query)
+
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=query_embedding,
+            query_filter=self._build_language_filter(language),
+            with_payload=True,
+            limit=limit,
+        )
+
+        return [
+            SearchResult(
+                chunk=parse_knowledge_chunk_payload(point.payload),
+                score=point.score,
+            )
+            for point in response.points
+        ]
+
+    @staticmethod
+    def _build_language_filter(
+        language: DocumentLanguage | None,
+    ) -> models.Filter | None:
+        if language is None:
+            return None
+
+        return models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="language",
+                    match=models.MatchValue(value=language.value),
+                )
+            ]
         )
