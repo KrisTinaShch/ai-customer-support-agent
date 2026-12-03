@@ -19,6 +19,7 @@ from support_agent.rag.schemas import (
 )
 from support_agent.rag.search import (
     QdrantBM25Search,
+    QdrantHybridSearch,
     QdrantSemanticSearch,
 )
 
@@ -208,3 +209,72 @@ def test_qdrant_bm25_search_uses_text_query() -> None:
     assert isinstance(language_condition, models.FieldCondition)
     assert language_condition.key == "language"
     assert language_condition.match == models.MatchValue(value="en")
+
+
+def test_qdrant_hybrid_search_combines_vector_and_bm25() -> None:
+    chunk = _make_chunk(
+        chunk_id="hybrid-result",
+        language=DocumentLanguage.BULGARIAN,
+    )
+    query_vector = [0.25, 0.75]
+
+    embedding_service = Mock(spec=EmbeddingService)
+    embedding_service.embed_query.return_value = query_vector
+
+    point = Mock(
+        payload=chunk.model_dump(mode="json"),
+        score=0.83,
+    )
+
+    client = Mock(spec=QdrantClient)
+    client.query_points.return_value = Mock(points=[point])
+
+    search_engine = QdrantHybridSearch(
+        client=client,
+        embedding_service=embedding_service,
+        collection_name="test-collection",
+        candidate_limit=10,
+    )
+
+    results = search_engine.search(
+        query=" повреден продукт 48 часа ",
+        limit=3,
+        language=DocumentLanguage.BULGARIAN,
+    )
+
+    assert results[0].chunk == chunk
+    assert results[0].score == 0.83
+
+    embedding_service.embed_query.assert_called_once_with("повреден продукт 48 часа")
+
+    arguments = client.query_points.call_args.kwargs
+
+    assert arguments["collection_name"] == "test-collection"
+    assert arguments["with_payload"] is True
+    assert arguments["limit"] == 3
+    assert isinstance(arguments["query"], models.RrfQuery)
+
+    prefetches = arguments["prefetch"]
+
+    assert len(prefetches) == 2
+
+    vector_prefetch = prefetches[0]
+    bm25_prefetch = prefetches[1]
+
+    assert vector_prefetch.query == query_vector
+    assert vector_prefetch.using is None
+    assert vector_prefetch.limit == 10
+
+    assert bm25_prefetch.query == models.TextQuery(text="повреден продукт 48 часа")
+    assert bm25_prefetch.using == BM25_FIELD_NAME
+    assert bm25_prefetch.limit == 10
+
+    assert vector_prefetch.filter == bm25_prefetch.filter
+    assert vector_prefetch.filter is not None
+    assert vector_prefetch.filter.must is not None
+
+    language_condition = vector_prefetch.filter.must[0]
+
+    assert isinstance(language_condition, models.FieldCondition)
+    assert language_condition.key == "language"
+    assert language_condition.match == models.MatchValue(value="bg")

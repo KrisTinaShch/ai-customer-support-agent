@@ -179,3 +179,68 @@ class QdrantBM25Search:
             )
             for point in response.points
         ]
+
+
+class QdrantHybridSearch:
+    def __init__(
+        self,
+        client: QdrantClient,
+        embedding_service: EmbeddingService,
+        collection_name: str | None = None,
+        candidate_limit: int = 10,
+    ) -> None:
+        if candidate_limit < 1:
+            raise ValueError("Candidate limit must be at least 1.")
+
+        self.client = client
+        self.embedding_service = embedding_service
+        self.collection_name = collection_name or Settings().qdrant_collection_name
+        self.candidate_limit = candidate_limit
+
+    def search(
+        self,
+        query: str,
+        limit: int = 3,
+        language: DocumentLanguage | None = None,
+    ) -> list[SearchResult]:
+        cleaned_query = query.strip()
+
+        if not cleaned_query:
+            raise ValueError("Query must not be empty.")
+
+        if limit < 1:
+            raise ValueError("Search limit must be at least 1.")
+
+        query_embedding = self.embedding_service.embed_query(cleaned_query)
+        language_filter = _build_language_filter(language)
+        candidate_limit = max(self.candidate_limit, limit)
+
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            prefetch=[
+                models.Prefetch(
+                    query=query_embedding,
+                    filter=language_filter,
+                    limit=candidate_limit,
+                ),
+                models.Prefetch(
+                    query=models.TextQuery(text=cleaned_query),
+                    using=BM25_FIELD_NAME,
+                    filter=language_filter,
+                    limit=candidate_limit,
+                ),
+            ],
+            query=models.RrfQuery(
+                rrf=models.Rrf(),
+            ),
+            with_payload=True,
+            limit=limit,
+        )
+
+        return [
+            SearchResult(
+                chunk=parse_knowledge_chunk_payload(point.payload),
+                score=point.score,
+            )
+            for point in response.points
+        ]
