@@ -107,6 +107,9 @@ class QdrantSemanticSearch:
         client: QdrantClient,
         embedding_service: EmbeddingService,
         collection_name: str | None = None,
+        candidate_limit: int = 10,
+        vector_weight: float = 1.0,
+        bm25_weight: float = 1.0,
     ) -> None:
         self.client = client
         self.embedding_service = embedding_service
@@ -188,14 +191,24 @@ class QdrantHybridSearch:
         embedding_service: EmbeddingService,
         collection_name: str | None = None,
         candidate_limit: int = 10,
+        vector_weight: float = 1.0,
+        bm25_weight: float = 1.0,
     ) -> None:
         if candidate_limit < 1:
             raise ValueError("Candidate limit must be at least 1.")
+
+        if vector_weight <= 0:
+            raise ValueError("Vector weight must be greater than zero.")
+
+        if bm25_weight <= 0:
+            raise ValueError("BM25 weight must be greater than zero.")
 
         self.client = client
         self.embedding_service = embedding_service
         self.collection_name = collection_name or Settings().qdrant_collection_name
         self.candidate_limit = candidate_limit
+        self.vector_weight = vector_weight
+        self.bm25_weight = bm25_weight
 
     def search(
         self,
@@ -231,7 +244,12 @@ class QdrantHybridSearch:
                 ),
             ],
             query=models.RrfQuery(
-                rrf=models.Rrf(),
+                rrf=models.Rrf(
+                    weights=[
+                        self.vector_weight,
+                        self.bm25_weight,
+                    ],
+                ),
             ),
             with_payload=True,
             limit=limit,

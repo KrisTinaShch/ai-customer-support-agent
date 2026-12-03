@@ -17,6 +17,8 @@ from support_agent.rag.loaders import load_knowledge_base
 from support_agent.rag.qdrant import create_qdrant_client
 from support_agent.rag.search import (
     InMemorySemanticSearch,
+    QdrantBM25Search,
+    QdrantHybridSearch,
     QdrantSemanticSearch,
 )
 
@@ -28,7 +30,7 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate semantic retrieval quality.")
     parser.add_argument(
         "--backend",
-        choices=("memory", "qdrant"),
+        choices=("memory", "qdrant", "bm25", "hybrid"),
         default="memory",
         help="Retrieval backend to evaluate.",
     )
@@ -43,7 +45,18 @@ def parse_arguments() -> argparse.Namespace:
         default=3,
         help="Number of search results to evaluate.",
     )
-
+    parser.add_argument(
+        "--vector-weight",
+        type=float,
+        default=1.0,
+        help="Vector search weight used by hybrid RRF.",
+    )
+    parser.add_argument(
+        "--bm25-weight",
+        type=float,
+        default=1.0,
+        help="BM25 search weight used by hybrid RRF.",
+    )
     return parser.parse_args()
 
 
@@ -55,13 +68,13 @@ def main() -> None:
     ]
     dataset = load_retrieval_evaluation_dataset(EVALUATION_DATASET_PATH)
 
-    embedding_service = EmbeddingService(
-        model_name=args.model,
-    )
-
     client = None
 
     if args.backend == "memory":
+        embedding_service = EmbeddingService(
+            model_name=args.model,
+        )
+
         indexing_started_at = perf_counter()
 
         search_engine = InMemorySemanticSearch(
@@ -71,16 +84,34 @@ def main() -> None:
 
         indexing_seconds = perf_counter() - indexing_started_at
     else:
-        if args.model != DEFAULT_MODEL_NAME:
+        if args.backend != "bm25" and args.model != DEFAULT_MODEL_NAME:
             raise ValueError(
                 f"The Qdrant collection is indexed with {DEFAULT_MODEL_NAME}."
             )
 
         client = create_qdrant_client()
-        search_engine = QdrantSemanticSearch(
-            client=client,
-            embedding_service=embedding_service,
-        )
+
+        if args.backend == "bm25":
+            search_engine = QdrantBM25Search(
+                client=client,
+            )
+        else:
+            embedding_service = EmbeddingService(
+                model_name=args.model,
+            )
+
+            if args.backend == "qdrant":
+                search_engine = QdrantSemanticSearch(
+                    client=client,
+                    embedding_service=embedding_service,
+                )
+            else:
+                search_engine = QdrantHybridSearch(
+                    client=client,
+                    embedding_service=embedding_service,
+                    vector_weight=args.vector_weight,
+                    bm25_weight=args.bm25_weight,
+                )
         indexing_seconds = None
 
     evaluation_started_at = perf_counter()
@@ -100,7 +131,11 @@ def main() -> None:
     average_query_latency_ms = evaluation_seconds / len(report.question_results) * 1000
     print("\nRetrieval evaluation")
     print(f"Backend: {args.backend}")
-    print(f"Model: {args.model}")
+    if args.backend == "hybrid":
+        print(f"Vector weight: {args.vector_weight}")
+        print(f"BM25 weight: {args.bm25_weight}")
+    if args.backend != "bm25":
+        print(f"Model: {args.model}")
     print(f"Questions: {len(report.question_results)}")
     print(f"Documents: {len(documents)}")
     print(f"Chunks: {len(chunks)}")

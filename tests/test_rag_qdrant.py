@@ -234,6 +234,8 @@ def test_qdrant_hybrid_search_combines_vector_and_bm25() -> None:
         embedding_service=embedding_service,
         collection_name="test-collection",
         candidate_limit=10,
+        vector_weight=1.5,
+        bm25_weight=1.0,
     )
 
     results = search_engine.search(
@@ -253,6 +255,7 @@ def test_qdrant_hybrid_search_combines_vector_and_bm25() -> None:
     assert arguments["with_payload"] is True
     assert arguments["limit"] == 3
     assert isinstance(arguments["query"], models.RrfQuery)
+    assert arguments["query"].rrf.weights == [1.5, 1.0]
 
     prefetches = arguments["prefetch"]
 

@@ -38,6 +38,27 @@ path for scaling beyond the current knowledge base.
 Qdrant is selected as the production retrieval backend. The in-memory
 backend remains available as a lightweight experimental baseline.
 
+## Retrieval method comparison
+
+| Method | Vector weight | BM25 weight | Recall@3 | MRR@3 | Hit Rate@3 | Query latency |
+|---|---:|---:|---:|---:|---:|---:|
+| Vector | — | — | 1.0000 | 0.9500 | 1.0000 | 18.58 ms |
+| BM25 | — | — | 0.9000 | 0.8500 | 0.9000 | 13.04 ms |
+| Hybrid | 1.0 | 1.0 | 1.0000 | 0.9417 | 1.0000 | 19.00 ms |
+| Hybrid | 1.5 | 1.0 | 1.0000 | 0.9417 | 1.0000 | 21.89 ms |
+| Hybrid | 2.0 | 1.0 | 1.0000 | 0.9417 | 1.0000 | 20.08 ms |
+
+Vector search achieved the highest MRR while preserving perfect
+Recall@3 and Hit Rate@3. BM25 was faster, but it failed to retrieve
+a relevant chunk for two Bulgarian questions.
+
+Hybrid search preserved perfect recall, but changing the vector weight
+from 1.0 to 2.0 did not improve MRR. The weights affected some retrieved
+candidates, but did not change the ranks of the labeled relevant chunks.
+
+Vector search remains the current production baseline. Hybrid search
+will be evaluated again together with reranking.
+
 ## Error analysis
 
 The small model ranked the relevant chunk second for two Bulgarian
