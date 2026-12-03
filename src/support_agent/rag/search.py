@@ -6,7 +6,10 @@ from qdrant_client import QdrantClient, models
 
 from support_agent.core.config import Settings
 from support_agent.rag.embeddings import EmbeddingService
-from support_agent.rag.qdrant import parse_knowledge_chunk_payload
+from support_agent.rag.qdrant import (
+    BM25_FIELD_NAME,
+    parse_knowledge_chunk_payload,
+)
 from support_agent.rag.schemas import DocumentLanguage, KnowledgeChunk
 
 
@@ -23,6 +26,22 @@ class SemanticSearch(Protocol):
         limit: int = 3,
         language: DocumentLanguage | None = None,
     ) -> list[SearchResult]: ...
+
+
+def _build_language_filter(
+    language: DocumentLanguage | None,
+) -> models.Filter | None:
+    if language is None:
+        return None
+
+    return models.Filter(
+        must=[
+            models.FieldCondition(
+                key="language",
+                match=models.MatchValue(value=language.value),
+            )
+        ]
+    )
 
 
 class InMemorySemanticSearch:
@@ -107,7 +126,7 @@ class QdrantSemanticSearch:
         response = self.client.query_points(
             collection_name=self.collection_name,
             query=query_embedding,
-            query_filter=self._build_language_filter(language),
+            query_filter=_build_language_filter(language),
             with_payload=True,
             limit=limit,
         )
@@ -120,18 +139,43 @@ class QdrantSemanticSearch:
             for point in response.points
         ]
 
-    @staticmethod
-    def _build_language_filter(
-        language: DocumentLanguage | None,
-    ) -> models.Filter | None:
-        if language is None:
-            return None
 
-        return models.Filter(
-            must=[
-                models.FieldCondition(
-                    key="language",
-                    match=models.MatchValue(value=language.value),
-                )
-            ]
+class QdrantBM25Search:
+    def __init__(
+        self,
+        client: QdrantClient,
+        collection_name: str | None = None,
+    ) -> None:
+        self.client = client
+        self.collection_name = collection_name or Settings().qdrant_collection_name
+
+    def search(
+        self,
+        query: str,
+        limit: int = 3,
+        language: DocumentLanguage | None = None,
+    ) -> list[SearchResult]:
+        cleaned_query = query.strip()
+
+        if not cleaned_query:
+            raise ValueError("Query must not be empty.")
+
+        if limit < 1:
+            raise ValueError("Search limit must be at least 1.")
+
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=models.TextQuery(text=cleaned_query),
+            using=BM25_FIELD_NAME,
+            query_filter=_build_language_filter(language),
+            with_payload=True,
+            limit=limit,
         )
+
+        return [
+            SearchResult(
+                chunk=parse_knowledge_chunk_payload(point.payload),
+                score=point.score,
+            )
+            for point in response.points
+        ]

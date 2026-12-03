@@ -17,7 +17,10 @@ from support_agent.rag.schemas import (
     DocumentLanguage,
     KnowledgeChunk,
 )
-from support_agent.rag.search import QdrantSemanticSearch
+from support_agent.rag.search import (
+    QdrantBM25Search,
+    QdrantSemanticSearch,
+)
 
 
 def _make_chunk(
@@ -156,3 +159,52 @@ def test_existing_bm25_payload_index_is_not_created_again() -> None:
     )
 
     client.create_payload_index.assert_not_called()
+
+
+def test_qdrant_bm25_search_uses_text_query() -> None:
+    chunk = _make_chunk(
+        chunk_id="damaged-product-policy",
+        language=DocumentLanguage.ENGLISH,
+    )
+
+    point = Mock(
+        payload=chunk.model_dump(mode="json"),
+        score=4.75,
+    )
+
+    client = Mock(spec=QdrantClient)
+    client.query_points.return_value = Mock(points=[point])
+
+    search_engine = QdrantBM25Search(
+        client=client,
+        collection_name="test-collection",
+    )
+
+    results = search_engine.search(
+        query=" damaged product within 48 hours ",
+        limit=3,
+        language=DocumentLanguage.ENGLISH,
+    )
+
+    assert results[0].chunk == chunk
+    assert results[0].score == 4.75
+
+    arguments = client.query_points.call_args.kwargs
+
+    assert arguments["collection_name"] == "test-collection"
+    assert arguments["query"] == models.TextQuery(
+        text="damaged product within 48 hours"
+    )
+    assert arguments["using"] == BM25_FIELD_NAME
+    assert arguments["with_payload"] is True
+    assert arguments["limit"] == 3
+
+    query_filter = arguments["query_filter"]
+
+    assert query_filter.must is not None
+
+    language_condition = query_filter.must[0]
+
+    assert isinstance(language_condition, models.FieldCondition)
+    assert language_condition.key == "language"
+    assert language_condition.match == models.MatchValue(value="en")
