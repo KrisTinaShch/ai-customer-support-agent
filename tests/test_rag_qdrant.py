@@ -6,8 +6,10 @@ from qdrant_client import QdrantClient, models
 
 from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.qdrant import (
+    BM25_FIELD_NAME,
     EMBEDDING_DIMENSION,
     build_qdrant_point,
+    ensure_bm25_payload_index,
     parse_knowledge_chunk_payload,
 )
 from support_agent.rag.schemas import (
@@ -49,6 +51,9 @@ def test_qdrant_point_payload_round_trip() -> None:
 
     assert point.vector == vector
     assert point.payload is not None
+    assert point.payload[BM25_FIELD_NAME] == (
+        "Test document\n\nTest section\n\nContent for shipping-policy-en:3"
+    )
     assert parse_knowledge_chunk_payload(point.payload) == chunk
 
     repeated_point = build_qdrant_point(
@@ -110,3 +115,44 @@ def test_qdrant_search_uses_language_filter() -> None:
     assert isinstance(language_condition, models.FieldCondition)
     assert language_condition.key == "language"
     assert language_condition.match == models.MatchValue(value="bg")
+
+
+def test_bm25_payload_index_is_created_when_missing() -> None:
+    client = Mock(spec=QdrantClient)
+    client.get_collection.return_value = Mock(payload_schema={})
+
+    ensure_bm25_payload_index(
+        client=client,
+        collection_name="test-collection",
+    )
+
+    client.create_payload_index.assert_called_once()
+
+    arguments = client.create_payload_index.call_args.kwargs
+
+    assert arguments["collection_name"] == "test-collection"
+    assert arguments["field_name"] == BM25_FIELD_NAME
+    assert arguments["wait"] is True
+
+    index_params = arguments["field_schema"]
+
+    assert index_params.type is models.TextIndexType.TEXT
+    assert index_params.tokenizer is models.TokenizerType.MULTILINGUAL
+    assert index_params.lowercase is True
+    assert index_params.scoring is True
+
+
+def test_existing_bm25_payload_index_is_not_created_again() -> None:
+    client = Mock(spec=QdrantClient)
+    client.get_collection.return_value = Mock(
+        payload_schema={
+            BM25_FIELD_NAME: Mock(),
+        }
+    )
+
+    ensure_bm25_payload_index(
+        client=client,
+        collection_name="test-collection",
+    )
+
+    client.create_payload_index.assert_not_called()

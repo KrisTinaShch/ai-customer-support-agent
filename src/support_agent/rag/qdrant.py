@@ -7,6 +7,7 @@ from support_agent.core.config import Settings
 from support_agent.rag.schemas import KnowledgeChunk
 
 EMBEDDING_DIMENSION = 384
+BM25_FIELD_NAME = "search_text"
 
 
 def create_qdrant_client() -> QdrantClient:
@@ -33,6 +34,29 @@ def ensure_language_payload_index(
     )
 
 
+def ensure_bm25_payload_index(
+    client: QdrantClient,
+    collection_name: str,
+) -> None:
+    collection_info = client.get_collection(collection_name)
+    payload_schema = collection_info.payload_schema or {}
+
+    if BM25_FIELD_NAME in payload_schema:
+        return
+
+    client.create_payload_index(
+        collection_name=collection_name,
+        field_name=BM25_FIELD_NAME,
+        field_schema=models.TextIndexParams(
+            type=models.TextIndexType.TEXT,
+            tokenizer=models.TokenizerType.MULTILINGUAL,
+            lowercase=True,
+            scoring=True,
+        ),
+        wait=True,
+    )
+
+
 def ensure_knowledge_collection(client: QdrantClient) -> None:
     settings = Settings()
     collection_name = settings.qdrant_collection_name
@@ -50,6 +74,22 @@ def ensure_knowledge_collection(client: QdrantClient) -> None:
         client=client,
         collection_name=collection_name,
     )
+
+    ensure_bm25_payload_index(
+        client=client,
+        collection_name=collection_name,
+    )
+
+
+def build_search_text(chunk: KnowledgeChunk) -> str:
+    parts = [chunk.document_title]
+
+    if chunk.section_title:
+        parts.append(chunk.section_title)
+
+    parts.append(chunk.content)
+
+    return "\n\n".join(parts)
 
 
 def build_qdrant_point(
@@ -73,6 +113,7 @@ def build_qdrant_point(
             "category": chunk.category.value,
             "document_title": chunk.document_title,
             "section_title": chunk.section_title,
+            BM25_FIELD_NAME: build_search_text(chunk),
             "chunk_index": chunk.chunk_index,
             "version": chunk.version,
             "updated_at": chunk.updated_at.isoformat(),
