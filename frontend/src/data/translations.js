@@ -20,6 +20,7 @@ export const translations = {
       title: 'Built for the studio and the road.',
       description:
         'Reliable essentials for lighting, shooting, and protecting your work.',
+      buyButton: 'Buy',
     },
     policiesSection: {
       eyebrow: 'Store policies',
@@ -65,6 +66,9 @@ export const translations = {
           'Could not cancel the order. Please try again.',
       },
     },
+    footer: {
+      note: 'Portfolio demo for an AI customer support agent.',
+    },
   },
 
   bg: {
@@ -88,6 +92,7 @@ export const translations = {
       title: 'Създадено за студиото и за снимки на път.',
       description:
         'Надеждно оборудване за осветление, снимане и защита на вашата работа.',
+      buyButton: 'Купи',
     },
     policiesSection: {
       eyebrow: 'Условия на магазина',
@@ -131,6 +136,9 @@ export const translations = {
         CANCELLATION_REQUEST_FAILED:
           'Поръчката не можа да бъде отменена. Опитайте отново.',
       },
+    },
+    footer: {
+      note: 'Портфолио демо за AI асистент за обслужване на клиенти.',
     },
   },
 }

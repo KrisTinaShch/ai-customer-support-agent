@@ -1,18 +1,19 @@
 :root {
-  font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif;
-  color: #1d2927;
-  background: #f5f2ea;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  color: #f7f7f4;
+  background: #090a0d;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  --color-background: #f5f2ea;
-  --color-surface: #ffffff;
-  --color-text: #1d2927;
-  --color-muted: #66716f;
-  --color-primary: #1f5c55;
-  --color-primary-dark: #17453f;
-  --color-accent: #d67b52;
-  --color-border: #ddd7ca;
+  --color-background: #090a0d;
+  --color-surface: #121318;
+  --color-surface-elevated: #191a20;
+  --color-text: #f7f7f4;
+  --color-muted: #a4a5aa;
+  --color-primary: #f5c518;
+  --color-primary-dark: #d7aa08;
+  --color-accent: #f5c518;
+  --color-border: rgba(255, 255, 255, 0.14);
 }
 
 * {
@@ -31,8 +32,14 @@ body {
 }
 
 body,
-button {
+button,
+input {
   font: inherit;
+}
+
+::selection {
+  color: #090a0d;
+  background: var(--color-primary);
 }
 
 a {

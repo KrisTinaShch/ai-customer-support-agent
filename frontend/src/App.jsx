@@ -68,6 +68,7 @@ function App() {
                 key={product.id}
                 product={product}
                 language={language}
+                buyLabel={text.catalog.buyButton}
               />
             ))}
           </div>
@@ -91,6 +92,14 @@ function App() {
         </section>
         <OrderLookup text={text.orderLookup} />
       </main>
+
+      <footer className="site-footer">
+        <a className="footer-brand" href="#top">
+          Luma Store
+        </a>
+        <p>{text.footer.note}</p>
+        <p>© Luma Store</p>
+      </footer>
     </div>
   )
 }

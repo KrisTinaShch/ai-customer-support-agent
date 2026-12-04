@@ -1,4 +1,4 @@
-function ProductCard({ product, language }) {
+function ProductCard({ product, language, buyLabel }) {
   const locale = language === 'bg' ? 'bg-BG' : 'en-IE'
 
   const formattedPrice = new Intl.NumberFormat(locale, {
@@ -16,6 +16,14 @@ function ProductCard({ product, language }) {
         <h3>{product.name[language]}</h3>
         <p className="product-description">{product.description[language]}</p>
         <p className="product-price">{formattedPrice}</p>
+        <button
+          className="product-buy-button"
+          type="button"
+          disabled
+          aria-label={`${buyLabel}: ${product.name[language]}`}
+        >
+          {buyLabel}
+        </button>
       </div>
     </article>
   )
