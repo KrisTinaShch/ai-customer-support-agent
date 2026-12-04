@@ -4,6 +4,7 @@ from ollama import AsyncClient, ChatResponse
 class EmptyModelResponseError(RuntimeError):
     pass
 
+
 class OllamaChatClient:
     def __init__(
         self,
@@ -14,10 +15,10 @@ class OllamaChatClient:
         self.client = AsyncClient(host=base_url)
 
     async def generate(
-            self,
-            *,
-            system_prompt: str,
-            user_prompt: str,
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
     ) -> str:
         response: ChatResponse = await self.client.chat(
             model=self.model,
@@ -38,9 +39,7 @@ class OllamaChatClient:
         content = response.message.content
 
         if not content:
-            raise EmptyModelResponseError(
-                "Ollama returned an empty response."
-            )
+            raise EmptyModelResponseError("Ollama returned an empty response.")
 
         return content.strip()
 
