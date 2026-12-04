@@ -75,7 +75,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--candidate-limit",
         type=int,
-        default=10,
+        default=5,
         help="Number of candidates passed to the reranker.",
     )
     return parser.parse_args()

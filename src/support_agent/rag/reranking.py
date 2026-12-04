@@ -23,7 +23,7 @@ class RerankingSearch:
         self,
         search_engine: SemanticSearch,
         reranker: Reranker,
-        candidate_limit: int = 10,
+        candidate_limit: int = 5,
     ) -> None:
         if candidate_limit < 1:
             raise ValueError("Candidate limit must be at least 1.")

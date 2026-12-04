@@ -59,6 +59,25 @@ candidates, but did not change the ranks of the labeled relevant chunks.
 Vector search remains the current production baseline. Hybrid search
 will be evaluated again together with reranking.
 
+## Reranker candidate comparison
+
+| Reranker | Candidate limit | Recall@3 | MRR@3 | Hit Rate@3 | Query latency |
+|---|---:|---:|---:|---:|---:|
+| None | — | 1.0000 | 0.9500 | 1.0000 | 18.58 ms |
+| `BAAI/bge-reranker-v2-m3` | 10 | 1.0000 | 1.0000 | 1.0000 | 1775.65 ms |
+| `BAAI/bge-reranker-v2-m3` | 5 | 1.0000 | 1.0000 | 1.0000 | 969.12 ms |
+| `BAAI/bge-reranker-v2-m3` | 3 | 1.0000 | 1.0000 | 1.0000 | 563.49 ms |
+
+The cross-encoder reranker moved the relevant chunk to the first
+position for all 20 evaluation questions. Increasing the candidate
+limit from 3 to 10 did not improve retrieval quality on the current
+dataset.
+
+A candidate limit of 5 is selected as the default. It reduced latency
+by approximately 45% compared with 10 candidates while preserving two
+additional candidates beyond the final top three results. A candidate
+limit of 3 remains available as a faster demo configuration.
+
 ## Error analysis
 
 The small model ranked the relevant chunk second for two Bulgarian
@@ -70,6 +89,8 @@ questions:
 The base model moved `bg-shipping-tracking` to the first position.
 It still ranked the relevant chunk second for
 `bg-returns-wrong-product`.
+The cross-encoder reranker corrected both ranking errors. With
+reranking enabled, every labeled relevant chunk was ranked first.
 
 ## Decision
 
@@ -77,11 +98,19 @@ It still ranked the relevant chunk second for
 It achieved perfect Recall@3 and Hit Rate@3 while its average query
 latency was approximately half that of the base model.
 
-The remaining ranking error will be revisited during reranker
-experiments.
+Qdrant vector search followed by
+`BAAI/bge-reranker-v2-m3` is selected as the production retrieval
+pipeline. The default candidate limit is 5.
+
+The reranker improves ranking quality but adds substantial latency.
+The candidate limit remains configurable so deployments can choose
+between ranking robustness and response time.
 
 ## Limitations
 
 The evaluation dataset contains 20 manually created questions based
 on the current knowledge base. Timings are from a single local run and
 do not represent production infrastructure.
+
+Reranker latency was measured after model loading. The evaluation does
+not include model download or startup time.
