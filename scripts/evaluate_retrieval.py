@@ -15,6 +15,11 @@ from support_agent.rag.embeddings import (
 )
 from support_agent.rag.loaders import load_knowledge_base
 from support_agent.rag.qdrant import create_qdrant_client
+from support_agent.rag.reranking import (
+    DEFAULT_RERANKER_MODEL_NAME,
+    CrossEncoderReranker,
+    RerankingSearch,
+)
 from support_agent.rag.search import (
     InMemorySemanticSearch,
     QdrantBM25Search,
@@ -56,6 +61,22 @@ def parse_arguments() -> argparse.Namespace:
         type=float,
         default=1.0,
         help="BM25 search weight used by hybrid RRF.",
+    )
+    parser.add_argument(
+        "--rerank",
+        action="store_true",
+        help="Rerank retrieved candidates with a cross-encoder.",
+    )
+    parser.add_argument(
+        "--reranker-model",
+        default=DEFAULT_RERANKER_MODEL_NAME,
+        help="Cross-encoder model used for reranking.",
+    )
+    parser.add_argument(
+        "--candidate-limit",
+        type=int,
+        default=10,
+        help="Number of candidates passed to the reranker.",
     )
     return parser.parse_args()
 
@@ -114,6 +135,16 @@ def main() -> None:
                 )
         indexing_seconds = None
 
+    if args.rerank:
+        reranker = CrossEncoderReranker(
+            model_name=args.reranker_model,
+        )
+        search_engine = RerankingSearch(
+            search_engine=search_engine,
+            reranker=reranker,
+            candidate_limit=args.candidate_limit,
+        )
+
     evaluation_started_at = perf_counter()
 
     try:
@@ -136,6 +167,9 @@ def main() -> None:
         print(f"BM25 weight: {args.bm25_weight}")
     if args.backend != "bm25":
         print(f"Model: {args.model}")
+    if args.rerank:
+        print(f"Reranker model: {args.reranker_model}")
+        print(f"Candidate limit: {args.candidate_limit}")
     print(f"Questions: {len(report.question_results)}")
     print(f"Documents: {len(documents)}")
     print(f"Chunks: {len(chunks)}")
