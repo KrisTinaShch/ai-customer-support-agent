@@ -3,7 +3,8 @@ from typing import Protocol
 
 from sentence_transformers import CrossEncoder
 
-from support_agent.rag.search import SearchResult
+from support_agent.rag.schemas import DocumentLanguage
+from support_agent.rag.search import SearchResult, SemanticSearch
 
 DEFAULT_RERANKER_MODEL_NAME = "BAAI/bge-reranker-v2-m3"
 
@@ -15,6 +16,41 @@ class Reranker(Protocol):
         results: Sequence[SearchResult],
         limit: int = 3,
     ) -> list[SearchResult]: ...
+
+
+class RerankingSearch:
+    def __init__(
+        self,
+        search_engine: SemanticSearch,
+        reranker: Reranker,
+        candidate_limit: int = 10,
+    ) -> None:
+        if candidate_limit < 1:
+            raise ValueError("Candidate limit must be at least 1.")
+
+        self.search_engine = search_engine
+        self.reranker = reranker
+        self.candidate_limit = candidate_limit
+
+    def search(
+        self,
+        query: str,
+        limit: int = 3,
+        language: DocumentLanguage | None = None,
+    ) -> list[SearchResult]:
+        candidate_limit = max(self.candidate_limit, limit)
+
+        candidates = self.search_engine.search(
+            query=query,
+            limit=candidate_limit,
+            language=language,
+        )
+
+        return self.reranker.rerank(
+            query=query,
+            results=candidates,
+            limit=limit,
+        )
 
 
 class CrossEncoderReranker:
