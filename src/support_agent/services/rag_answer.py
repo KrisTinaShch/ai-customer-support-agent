@@ -1,0 +1,79 @@
+import asyncio
+from dataclasses import dataclass
+from typing import Protocol
+
+from support_agent.llm.prompts import (
+    SYSTEM_PROMPT,
+    build_rag_user_prompt,
+)
+from support_agent.rag.schemas import (
+    DocumentLanguage,
+    KnowledgeChunk,
+)
+from support_agent.rag.search import SemanticSearch
+
+
+class AnswerGenerator(Protocol):
+    async def generate(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> str: ...
+
+
+@dataclass(frozen=True)
+class RagAnswer:
+    answer: str
+    sources: tuple[KnowledgeChunk, ...]
+
+
+class RagAnswerService:
+    def __init__(
+        self,
+        *,
+        search_engine: SemanticSearch,
+        answer_generator: AnswerGenerator,
+        result_limit: int = 3,
+    ) -> None:
+        if result_limit < 1:
+            raise ValueError("Result limit must be at least 1.")
+
+        self.search_engine = search_engine
+        self.answer_generator = answer_generator
+        self.result_limit = result_limit
+
+    async def answer(
+        self,
+        *,
+        question: str,
+        language: DocumentLanguage | None = None,
+    ) -> RagAnswer:
+        cleaned_question = question.strip()
+
+        if not cleaned_question:
+            raise ValueError("Question must not be empty.")
+
+        search_results = await asyncio.to_thread(
+            self.search_engine.search,
+            query=cleaned_question,
+            limit=self.result_limit,
+            language=language,
+        )
+
+        chunks = tuple(result.chunk for result in search_results)
+
+        user_prompt = build_rag_user_prompt(
+            question=cleaned_question,
+            chunks=chunks,
+        )
+
+        generated_answer = await self.answer_generator.generate(
+            system_prompt=SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+        )
+
+        return RagAnswer(
+            answer=generated_answer,
+            sources=chunks,
+        )
