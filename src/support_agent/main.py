@@ -1,12 +1,66 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from support_agent.api.chat import router as chat_router
 from support_agent.api.orders import router as orders_router
+from support_agent.core.config import Settings
+from support_agent.llm.client import OllamaChatClient
+from support_agent.rag.embeddings import EmbeddingService
+from support_agent.rag.qdrant import create_qdrant_client
+from support_agent.rag.reranking import (
+    CrossEncoderReranker,
+    RerankingSearch,
+)
+from support_agent.rag.search import QdrantHybridSearch
+from support_agent.services.rag_answer import RagAnswerService
+
+
+@asynccontextmanager
+async def lifespan(
+    app: FastAPI,
+) -> AsyncIterator[None]:
+    settings = Settings()
+
+    qdrant_client = create_qdrant_client()
+    chat_client = OllamaChatClient(
+        base_url=settings.ollama_base_url,
+        model=settings.ollama_model,
+    )
+
+    try:
+        embedding_service = EmbeddingService()
+
+        hybrid_search = QdrantHybridSearch(
+            client=qdrant_client,
+            embedding_service=embedding_service,
+        )
+
+        search_engine = RerankingSearch(
+            search_engine=hybrid_search,
+            reranker=CrossEncoderReranker(),
+            candidate_limit=5,
+        )
+
+        app.state.rag_answer_service = RagAnswerService(
+            search_engine=search_engine,
+            answer_generator=chat_client,
+            result_limit=3,
+        )
+
+        yield
+    finally:
+        await chat_client.close()
+        qdrant_client.close()
+
 
 app = FastAPI(
     title="AI Customer Support Agent API",
     description="API for an e-commerce support agent",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -21,8 +75,12 @@ app.add_middleware(
 )
 
 app.include_router(orders_router)
+app.include_router(chat_router)
 
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
-    return {"status": "ok", "service": "customer-support-api"}
+    return {
+        "status": "ok",
+        "service": "customer-support-api",
+    }

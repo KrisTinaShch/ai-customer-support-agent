@@ -1,0 +1,106 @@
+from datetime import date
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from support_agent.api.chat import router
+from support_agent.llm.prompts import EmptyContextError
+from support_agent.rag.schemas import (
+    DocumentCategory,
+    DocumentLanguage,
+    KnowledgeChunk,
+)
+from support_agent.services.rag_answer import (
+    RagAnswer,
+    RagAnswerService,
+)
+
+
+def _make_chunk() -> KnowledgeChunk:
+    return KnowledgeChunk(
+        chunk_id="shipping-policy-bg:4",
+        document_id="shipping-policy-bg",
+        source_id="shipping-policy",
+        language=DocumentLanguage.BULGARIAN,
+        category=DocumentCategory.POLICY,
+        document_title="Доставка и проследяване",
+        section_title="Промяна на адреса за доставка",
+        chunk_index=4,
+        version="1.0",
+        updated_at=date(2026, 12, 1),
+        content="Адресът не може да бъде променен след изпращането.",
+        source_path=Path("shipping.bg.md"),
+    )
+
+
+def _create_test_client(
+    service: RagAnswerService,
+) -> TestClient:
+    app = FastAPI()
+    app.state.rag_answer_service = service
+    app.include_router(router)
+
+    return TestClient(app)
+
+
+def test_chat_returns_generated_answer_and_sources() -> None:
+    chunk = _make_chunk()
+
+    service = Mock(spec=RagAnswerService)
+    service.answer = AsyncMock(
+        return_value=RagAnswer(
+            answer=("Адресът не може да бъде променен след изпращането. [Source 1]"),
+            sources=(chunk,),
+        )
+    )
+
+    client = _create_test_client(service)
+
+    response = client.post(
+        "/chat",
+        json={
+            "question": "  Мога ли да променя адреса?  ",
+            "language": "bg",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "answer": ("Адресът не може да бъде променен след изпращането. [Source 1]"),
+        "sources": [
+            {
+                "position": 1,
+                "chunk_id": "shipping-policy-bg:4",
+                "document_title": "Доставка и проследяване",
+                "section_title": "Промяна на адреса за доставка",
+                "content": ("Адресът не може да бъде променен след изпращането."),
+            }
+        ],
+    }
+
+    service.answer.assert_awaited_once_with(
+        question="Мога ли да променя адреса?",
+        language=DocumentLanguage.BULGARIAN,
+    )
+
+
+def test_chat_returns_not_found_when_context_is_empty() -> None:
+    service = Mock(spec=RagAnswerService)
+    service.answer = AsyncMock(
+        side_effect=EmptyContextError("At least one knowledge chunk is required.")
+    )
+
+    client = _create_test_client(service)
+
+    response = client.post(
+        "/chat",
+        json={
+            "question": "Unknown question",
+            "language": "en",
+        },
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "No relevant knowledge was found."}
