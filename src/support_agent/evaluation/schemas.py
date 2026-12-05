@@ -85,3 +85,24 @@ class RetrievalEvaluationReport(BaseModel):
     mrr_at_k: float = Field(ge=0.0, le=1.0)
     hit_rate_at_k: float = Field(ge=0.0, le=1.0)
     question_results: list[RetrievalEvaluationQuestionResult] = Field(min_length=1)
+
+
+class GenerationEvaluationQuestionResult(BaseModel):
+    question_id: str = Field(min_length=1)
+    language: DocumentLanguage
+    generated_answer: str = Field(min_length=1)
+    reference_answer: str = Field(min_length=1)
+    cited_chunk_ids: list[str]
+    relevant_chunk_ids: list[str] = Field(min_length=1)
+    citation_precision: float = Field(ge=0.0, le=1.0)
+    citation_recall: float = Field(ge=0.0, le=1.0)
+    semantic_similarity: float = Field(ge=-1.0, le=1.0)
+    latency_seconds: float = Field(ge=0.0)
+
+
+class GenerationEvaluationReport(BaseModel):
+    mean_citation_precision: float = Field(ge=0.0, le=1.0)
+    mean_citation_recall: float = Field(ge=0.0, le=1.0)
+    mean_semantic_similarity: float = Field(ge=-1.0, le=1.0)
+    mean_latency_seconds: float = Field(ge=0.0)
+    question_results: list[GenerationEvaluationQuestionResult] = Field(min_length=1)

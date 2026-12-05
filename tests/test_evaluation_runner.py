@@ -1,16 +1,22 @@
+import asyncio
 from datetime import date
 from pathlib import Path
-from unittest.mock import Mock, call
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 
 from support_agent.evaluation.runner import (
+    run_generation_evaluation,
     run_retrieval_evaluation,
 )
 from support_agent.evaluation.schemas import (
+    GenerationEvaluationDataset,
+    GenerationEvaluationQuestion,
     RetrievalEvaluationDataset,
     RetrievalEvaluationQuestion,
 )
+from support_agent.llm.citations import CitedSource
+from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.schemas import (
     DocumentCategory,
     DocumentLanguage,
@@ -19,6 +25,10 @@ from support_agent.rag.schemas import (
 from support_agent.rag.search import (
     InMemorySemanticSearch,
     SearchResult,
+)
+from support_agent.services.rag_answer import (
+    RagAnswer,
+    RagAnswerService,
 )
 
 
@@ -134,3 +144,74 @@ def test_run_retrieval_evaluation_rejects_non_positive_k() -> None:
         )
 
     search_engine.search.assert_not_called()
+
+
+def test_run_generation_evaluation_builds_report() -> None:
+    correct_chunk = _make_chunk("policy-en:0")
+    wrong_chunk = _make_chunk("policy-en:1")
+
+    dataset = GenerationEvaluationDataset(
+        version="1.0",
+        questions=[
+            GenerationEvaluationQuestion(
+                question_id="question-1",
+                language=DocumentLanguage.ENGLISH,
+                query="Can I return this product?",
+                relevant_chunk_ids=[correct_chunk.chunk_id],
+                reference_answer="The product can be returned.",
+            )
+        ],
+    )
+
+    answer_service = Mock(spec=RagAnswerService)
+    answer_service.answer = AsyncMock(
+        return_value=RagAnswer(
+            answer=("The product can be returned [Source 1] [Source 2]."),
+            sources=(
+                CitedSource(
+                    position=1,
+                    chunk=correct_chunk,
+                ),
+                CitedSource(
+                    position=2,
+                    chunk=wrong_chunk,
+                ),
+            ),
+        )
+    )
+
+    embedding_service = Mock(spec=EmbeddingService)
+    embedding_service.embed_query.side_effect = [
+        [1.0, 0.0],
+        [1.0, 0.0],
+    ]
+
+    report = asyncio.run(
+        run_generation_evaluation(
+            answer_service=answer_service,
+            embedding_service=embedding_service,
+            dataset=dataset,
+        )
+    )
+
+    assert report.mean_citation_precision == pytest.approx(0.5)
+    assert report.mean_citation_recall == pytest.approx(1.0)
+    assert report.mean_semantic_similarity == pytest.approx(1.0)
+    assert report.mean_latency_seconds >= 0.0
+    assert len(report.question_results) == 1
+
+    result = report.question_results[0]
+
+    assert result.question_id == "question-1"
+    assert result.cited_chunk_ids == [
+        "policy-en:0",
+        "policy-en:1",
+    ]
+    assert result.generated_answer == (
+        "The product can be returned [Source 1] [Source 2]."
+    )
+
+    answer_service.answer.assert_awaited_once_with(
+        question="Can I return this product?",
+        language=DocumentLanguage.ENGLISH,
+    )
