@@ -2,16 +2,19 @@ from pathlib import Path
 
 import yaml
 
-from support_agent.evaluation.schemas import RetrievalEvaluationDataset
+from support_agent.evaluation.schemas import (
+    GenerationEvaluationDataset,
+    RetrievalEvaluationDataset,
+)
 
 
 class InvalidEvaluationDatasetError(ValueError):
     pass
 
 
-def load_retrieval_evaluation_dataset(
+def _load_evaluation_data(
     path: Path,
-) -> RetrievalEvaluationDataset:
+) -> dict[str, object]:
     raw_text = path.read_text(encoding="utf-8")
 
     try:
@@ -26,4 +29,20 @@ def load_retrieval_evaluation_dataset(
             "Evaluation dataset must be a YAML mapping."
         )
 
+    return data
+
+
+def load_retrieval_evaluation_dataset(
+    path: Path,
+) -> RetrievalEvaluationDataset:
+    data = _load_evaluation_data(path)
+
     return RetrievalEvaluationDataset.model_validate(data)
+
+
+def load_generation_evaluation_dataset(
+    path: Path,
+) -> GenerationEvaluationDataset:
+    data = _load_evaluation_data(path)
+
+    return GenerationEvaluationDataset.model_validate(data)

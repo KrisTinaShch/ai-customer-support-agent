@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from support_agent.llm.prompts import (
-    EmptyContextError,
     SYSTEM_PROMPT,
+    EmptyContextError,
 )
 from support_agent.rag.schemas import (
     DocumentCategory,

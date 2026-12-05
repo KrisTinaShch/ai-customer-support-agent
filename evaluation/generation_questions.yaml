@@ -1,0 +1,55 @@
+version: "1.0"
+
+questions:
+  - question_id: en-returns-opened-card
+    language: en
+    query: I opened the memory card package but changed my mind. Can I return it?
+    relevant_chunk_ids:
+      - returns-policy-en:1
+    reference_answer: >
+      An opened memory card cannot be returned unless it is defective.
+
+  - question_id: bg-returns-wrong-product
+    language: bg
+    query: Получих грешен продукт. Каква информация трябва да изпратя на поддръжката?
+    relevant_chunk_ids:
+      - returns-policy-bg:2
+    reference_answer: >
+      Свържете се с отдела за обслужване на клиенти до 48 часа след доставката
+      и предоставете номера на поръчката, описание на проблема и ясни снимки
+      на продукта и опаковката.
+
+  - question_id: en-shipping-address
+    language: en
+    query: Can I change my delivery address after the parcel has been given to the carrier?
+    relevant_chunk_ids:
+      - shipping-policy-en:4
+    reference_answer: >
+      No. The delivery address cannot be changed after the order has been
+      transferred to the carrier.
+
+  - question_id: bg-shipping-tracking
+    language: bg
+    query: Поръчката е изпратена, но номерът за проследяване още не показва информация. Нормално ли е?
+    relevant_chunk_ids:
+      - shipping-policy-bg:3
+    reference_answer: >
+      Да. Информацията за проследяване може да се появи на сайта на куриера
+      до 12 часа след изпращането.
+
+  - question_id: en-warranty-liquid
+    language: en
+    query: I spilled water on my light. Is this damage covered by the warranty?
+    relevant_chunk_ids:
+      - warranty-policy-en:1
+    reference_answer: >
+      No. Liquid damage is not covered by the warranty.
+
+  - question_id: bg-warranty-claim
+    language: bg
+    query: Какви данни и снимки трябва да предоставя за гаранционна заявка?
+    relevant_chunk_ids:
+      - warranty-policy-bg:2
+    reference_answer: >
+      Предоставете номера на поръчката, модела и серийния номер на продукта,
+      подробно описание на проблема и снимки или кратко видео, когато е възможно.
