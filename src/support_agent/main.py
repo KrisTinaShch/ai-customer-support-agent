@@ -28,6 +28,7 @@ async def lifespan(
     chat_client = OllamaChatClient(
         base_url=settings.ollama_base_url,
         model=settings.ollama_model,
+        timeout_seconds=settings.ollama_timeout_seconds,
     )
 
     try:

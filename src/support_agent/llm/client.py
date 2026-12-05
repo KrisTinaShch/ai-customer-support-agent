@@ -1,7 +1,28 @@
-from ollama import AsyncClient, ChatResponse
+import httpx
+from ollama import (
+    AsyncClient,
+    ChatResponse,
+    ResponseError,
+)
 
 
-class EmptyModelResponseError(RuntimeError):
+class ModelError(RuntimeError):
+    pass
+
+
+class ModelUnavailableError(ModelError):
+    pass
+
+
+class ModelTimeoutError(ModelError):
+    pass
+
+
+class ModelResponseError(ModelError):
+    pass
+
+
+class EmptyModelResponseError(ModelError):
     pass
 
 
@@ -10,9 +31,16 @@ class OllamaChatClient:
         self,
         base_url: str,
         model: str,
+        timeout_seconds: float = 120.0,
     ) -> None:
+        if timeout_seconds <= 0:
+            raise ValueError("Ollama timeout must be greater than zero.")
+
         self.model = model
-        self.client = AsyncClient(host=base_url)
+        self.client = AsyncClient(
+            host=base_url,
+            timeout=timeout_seconds,
+        )
 
     async def generate(
         self,
@@ -20,28 +48,37 @@ class OllamaChatClient:
         system_prompt: str,
         user_prompt: str,
     ) -> str:
-        response: ChatResponse = await self.client.chat(
-            model=self.model,
-            messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt,
-                },
-                {
-                    "role": "user",
-                    "content": user_prompt,
-                },
-            ],
-            stream=False,
-            think=False,
-        )
+        try:
+            response: ChatResponse = await self.client.chat(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": system_prompt,
+                    },
+                    {
+                        "role": "user",
+                        "content": user_prompt,
+                    },
+                ],
+                stream=False,
+                think=False,
+            )
+        except httpx.TimeoutException as error:
+            raise ModelTimeoutError("The language model request timed out.") from error
+        except httpx.RequestError as error:
+            raise ModelUnavailableError("The language model is unavailable.") from error
+        except ResponseError as error:
+            raise ModelResponseError(
+                f"Ollama returned an error: {error.error}"
+            ) from error
 
-        content = response.message.content
+        content = (response.message.content or "").strip()
 
         if not content:
             raise EmptyModelResponseError("Ollama returned an empty response.")
 
-        return content.strip()
+        return content
 
     async def close(self) -> None:
         await self.client.close()

@@ -1,8 +1,8 @@
-import pytest
 from datetime import date
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -11,6 +11,13 @@ from support_agent.llm.citations import (
     CitedSource,
     InvalidCitationError,
     MissingCitationError,
+)
+from support_agent.llm.client import (
+    EmptyModelResponseError,
+    ModelError,
+    ModelResponseError,
+    ModelTimeoutError,
+    ModelUnavailableError,
 )
 from support_agent.llm.prompts import EmptyContextError
 from support_agent.rag.schemas import (
@@ -145,4 +152,59 @@ def test_chat_rejects_invalid_model_citations(
     assert response.status_code == 502
     assert response.json() == {
         "detail": ("The model returned invalid source citations.")
+    }
+
+
+@pytest.mark.parametrize(
+    (
+        "model_error",
+        "expected_status",
+        "expected_detail",
+    ),
+    [
+        (
+            ModelTimeoutError("The language model request timed out."),
+            504,
+            "The language model request timed out.",
+        ),
+        (
+            ModelUnavailableError("The language model is unavailable."),
+            503,
+            "The language model is unavailable.",
+        ),
+        (
+            ModelResponseError("Ollama returned an error."),
+            502,
+            "The language model returned an invalid response.",
+        ),
+        (
+            EmptyModelResponseError("Ollama returned an empty response."),
+            502,
+            "The language model returned an invalid response.",
+        ),
+    ],
+)
+def test_chat_converts_model_errors_to_http_responses(
+    model_error: ModelError,
+    expected_status: int,
+    expected_detail: str,
+) -> None:
+    service = Mock(spec=RagAnswerService)
+    service.answer = AsyncMock(
+        side_effect=model_error,
+    )
+
+    client = _create_test_client(service)
+
+    response = client.post(
+        "/chat",
+        json={
+            "question": "Can I return this product?",
+            "language": "en",
+        },
+    )
+
+    assert response.status_code == expected_status
+    assert response.json() == {
+        "detail": expected_detail,
     }
