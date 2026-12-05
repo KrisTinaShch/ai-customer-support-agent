@@ -89,7 +89,9 @@ def test_answer_searches_builds_prompt_and_generates_answer() -> None:
     )
 
     assert result.answer.endswith("[Source 1]")
-    assert result.sources == (chunk,)
+    assert len(result.sources) == 1
+    assert result.sources[0].position == 1
+    assert result.sources[0].chunk is chunk
 
 
 def test_answer_rejects_empty_question_before_search() -> None:

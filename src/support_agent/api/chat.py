@@ -4,6 +4,10 @@ from support_agent.api.dependencies import (
     RagAnswerServiceDependency,
 )
 from support_agent.llm.prompts import EmptyContextError
+from support_agent.llm.citations import (
+    InvalidCitationError,
+    MissingCitationError,
+)
 from support_agent.schemas.chat import (
     ChatAnswerResponse,
     ChatRequest,
@@ -35,18 +39,24 @@ async def answer_question(
             detail="No relevant knowledge was found.",
         ) from error
 
+    except (
+        MissingCitationError,
+        InvalidCitationError,
+    ) as error:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The model returned invalid source citations.",
+        ) from error
+
     sources = [
         ChatSourceResponse(
-            position=position,
-            chunk_id=chunk.chunk_id,
-            document_title=chunk.document_title,
-            section_title=chunk.section_title,
-            content=chunk.content,
+            position=source.position,
+            chunk_id=source.chunk.chunk_id,
+            document_title=source.chunk.document_title,
+            section_title=source.chunk.section_title,
+            content=source.chunk.content,
         )
-        for position, chunk in enumerate(
-            result.sources,
-            start=1,
-        )
+        for source in result.sources
     ]
 
     return ChatAnswerResponse(

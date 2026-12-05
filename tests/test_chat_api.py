@@ -1,3 +1,4 @@
+import pytest
 from datetime import date
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock
@@ -6,6 +7,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from support_agent.api.chat import router
+from support_agent.llm.citations import (
+    CitedSource,
+    InvalidCitationError,
+    MissingCitationError,
+)
 from support_agent.llm.prompts import EmptyContextError
 from support_agent.rag.schemas import (
     DocumentCategory,
@@ -52,7 +58,12 @@ def test_chat_returns_generated_answer_and_sources() -> None:
     service.answer = AsyncMock(
         return_value=RagAnswer(
             answer=("Адресът не може да бъде променен след изпращането. [Source 1]"),
-            sources=(chunk,),
+            sources=(
+                CitedSource(
+                    position=1,
+                    chunk=chunk,
+                ),
+            ),
         )
     )
 
@@ -104,3 +115,34 @@ def test_chat_returns_not_found_when_context_is_empty() -> None:
 
     assert response.status_code == 404
     assert response.json() == {"detail": "No relevant knowledge was found."}
+
+
+@pytest.mark.parametrize(
+    "citation_error",
+    [
+        MissingCitationError("Generated answer does not contain source citations."),
+        InvalidCitationError("Generated answer references an invalid source."),
+    ],
+)
+def test_chat_rejects_invalid_model_citations(
+    citation_error: ValueError,
+) -> None:
+    service = Mock(spec=RagAnswerService)
+    service.answer = AsyncMock(
+        side_effect=citation_error,
+    )
+
+    client = _create_test_client(service)
+
+    response = client.post(
+        "/chat",
+        json={
+            "question": "Can I return this product?",
+            "language": "en",
+        },
+    )
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "detail": ("The model returned invalid source citations.")
+    }

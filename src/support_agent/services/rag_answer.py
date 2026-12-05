@@ -2,14 +2,15 @@ import asyncio
 from dataclasses import dataclass
 from typing import Protocol
 
+from support_agent.llm.citations import (
+    CitedSource,
+    resolve_citations,
+)
 from support_agent.llm.prompts import (
     SYSTEM_PROMPT,
     build_rag_user_prompt,
 )
-from support_agent.rag.schemas import (
-    DocumentLanguage,
-    KnowledgeChunk,
-)
+from support_agent.rag.schemas import DocumentLanguage
 from support_agent.rag.search import SemanticSearch
 
 
@@ -25,7 +26,7 @@ class AnswerGenerator(Protocol):
 @dataclass(frozen=True)
 class RagAnswer:
     answer: str
-    sources: tuple[KnowledgeChunk, ...]
+    sources: tuple[CitedSource, ...]
 
 
 class RagAnswerService:
@@ -73,7 +74,12 @@ class RagAnswerService:
             user_prompt=user_prompt,
         )
 
+        cited_sources = resolve_citations(
+            answer=generated_answer,
+            chunks=chunks,
+        )
+
         return RagAnswer(
             answer=generated_answer,
-            sources=chunks,
+            sources=cited_sources,
         )
