@@ -1,5 +1,5 @@
-from math import sqrt
 from collections.abc import Collection, Sequence
+from math import sqrt
 
 
 def citation_precision(
@@ -34,6 +34,7 @@ def citation_recall(
 
     return len(correct_citations) / len(relevant_ids)
 
+
 def cosine_similarity(
     first_vector: Sequence[float],
     second_vector: Sequence[float],
@@ -44,12 +45,8 @@ def cosine_similarity(
     if len(first_vector) != len(second_vector):
         raise ValueError("Vectors must have the same length.")
 
-    first_norm = sqrt(
-        sum(value**2 for value in first_vector)
-    )
-    second_norm = sqrt(
-        sum(value**2 for value in second_vector)
-    )
+    first_norm = sqrt(sum(value**2 for value in first_vector))
+    second_norm = sqrt(sum(value**2 for value in second_vector))
 
     if first_norm == 0.0 or second_norm == 0.0:
         raise ValueError("Vectors must not have zero length.")
