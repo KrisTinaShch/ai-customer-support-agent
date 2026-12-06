@@ -106,3 +106,15 @@ class GenerationEvaluationReport(BaseModel):
     mean_semantic_similarity: float = Field(ge=-1.0, le=1.0)
     mean_latency_seconds: float = Field(ge=0.0)
     question_results: list[GenerationEvaluationQuestionResult] = Field(min_length=1)
+
+
+class JudgeMetricResult(BaseModel):
+    score: float = Field(ge=0.0, le=1.0)
+    reason: str = Field(min_length=1)
+
+
+class GenerationJudgeResult(BaseModel):
+    faithfulness: JudgeMetricResult
+    completeness: JudgeMetricResult
+    answer_relevance: JudgeMetricResult
+    language_correctness: JudgeMetricResult
