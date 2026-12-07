@@ -8,6 +8,7 @@ from support_agent.evaluation.generation_metrics import (
     citation_recall,
     cosine_similarity,
 )
+from support_agent.evaluation.judge import GenerationJudge
 from support_agent.evaluation.metrics import (
     hit_rate_at_k,
     recall_at_k,
@@ -90,6 +91,7 @@ def run_retrieval_evaluation(
 async def run_generation_evaluation(
     answer_service: RagAnswerService,
     embedding_service: EmbeddingService,
+    judge: GenerationJudge,
     dataset: GenerationEvaluationDataset,
 ) -> GenerationEvaluationReport:
     question_results: list[GenerationEvaluationQuestionResult] = []
@@ -115,6 +117,14 @@ async def run_generation_evaluation(
 
         cited_chunk_ids = [source.chunk.chunk_id for source in rag_answer.sources]
 
+        judge_result = await judge.evaluate(
+            question=question.query,
+            expected_language=question.language,
+            reference_answer=question.reference_answer,
+            generated_answer=rag_answer.answer,
+            sources=rag_answer.sources,
+        )
+
         question_result = GenerationEvaluationQuestionResult(
             question_id=question.question_id,
             language=question.language,
@@ -135,6 +145,14 @@ async def run_generation_evaluation(
                 second_vector=reference_embedding,
             ),
             latency_seconds=latency_seconds,
+            faithfulness_score=(judge_result.faithfulness.score),
+            faithfulness_reason=(judge_result.faithfulness.reason),
+            completeness_score=(judge_result.completeness.score),
+            completeness_reason=(judge_result.completeness.reason),
+            answer_relevance_score=(judge_result.answer_relevance.score),
+            answer_relevance_reason=(judge_result.answer_relevance.reason),
+            language_correctness_score=(judge_result.language_correctness.score),
+            language_correctness_reason=(judge_result.language_correctness.reason),
         )
 
         question_results.append(question_result)
@@ -151,6 +169,18 @@ async def run_generation_evaluation(
         ),
         mean_latency_seconds=fmean(
             result.latency_seconds for result in question_results
+        ),
+        mean_faithfulness_score=fmean(
+            result.faithfulness_score for result in question_results
+        ),
+        mean_completeness_score=fmean(
+            result.completeness_score for result in question_results
+        ),
+        mean_answer_relevance_score=fmean(
+            result.answer_relevance_score for result in question_results
+        ),
+        mean_language_correctness_score=fmean(
+            result.language_correctness_score for result in question_results
         ),
         question_results=question_results,
     )

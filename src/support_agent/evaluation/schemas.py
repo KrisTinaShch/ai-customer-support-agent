@@ -98,6 +98,17 @@ class GenerationEvaluationQuestionResult(BaseModel):
     citation_recall: float = Field(ge=0.0, le=1.0)
     semantic_similarity: float = Field(ge=-1.0, le=1.0)
     latency_seconds: float = Field(ge=0.0)
+    faithfulness_score: float = Field(ge=0.0, le=1.0)
+    faithfulness_reason: str = Field(min_length=1)
+    completeness_score: float = Field(ge=0.0, le=1.0)
+    completeness_reason: str = Field(min_length=1)
+    answer_relevance_score: float = Field(ge=0.0, le=1.0)
+    answer_relevance_reason: str = Field(min_length=1)
+    language_correctness_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+    language_correctness_reason: str = Field(min_length=1)
 
 
 class GenerationEvaluationReport(BaseModel):
@@ -105,6 +116,22 @@ class GenerationEvaluationReport(BaseModel):
     mean_citation_recall: float = Field(ge=0.0, le=1.0)
     mean_semantic_similarity: float = Field(ge=-1.0, le=1.0)
     mean_latency_seconds: float = Field(ge=0.0)
+    mean_faithfulness_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+    mean_completeness_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+    mean_answer_relevance_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+    mean_language_correctness_score: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
     question_results: list[GenerationEvaluationQuestionResult] = Field(min_length=1)
 
 

@@ -2,6 +2,7 @@ import asyncio
 from pathlib import Path
 
 from support_agent.core.config import Settings
+from support_agent.evaluation.judge import GenerationJudge
 from support_agent.evaluation.loaders import (
     load_generation_evaluation_dataset,
 )
@@ -18,22 +19,21 @@ from support_agent.rag.reranking import (
 from support_agent.rag.search import QdrantHybridSearch
 from support_agent.services.rag_answer import RagAnswerService
 
-EVALUATION_DATASET_PATH = Path(
-    "evaluation/generation_questions.yaml"
-)
+EVALUATION_DATASET_PATH = Path("evaluation/generation_questions.yaml")
 
 
 async def run_evaluation() -> None:
     settings = Settings()
-    dataset = load_generation_evaluation_dataset(
-        EVALUATION_DATASET_PATH
-    )
+    dataset = load_generation_evaluation_dataset(EVALUATION_DATASET_PATH)
 
     qdrant_client = create_qdrant_client()
     chat_client = OllamaChatClient(
         base_url=settings.ollama_base_url,
         model=settings.ollama_model,
         timeout_seconds=settings.ollama_timeout_seconds,
+    )
+    judge = GenerationJudge(
+        answer_generator=chat_client,
     )
 
     try:
@@ -60,6 +60,7 @@ async def run_evaluation() -> None:
             answer_service=answer_service,
             embedding_service=embedding_service,
             dataset=dataset,
+            judge=judge,
         )
     finally:
         await chat_client.close()
@@ -68,42 +69,33 @@ async def run_evaluation() -> None:
     print("\nGeneration evaluation")
     print(f"Model: {settings.ollama_model}")
     print(f"Questions: {len(report.question_results)}")
-    print(
-        "Mean citation precision: "
-        f"{report.mean_citation_precision:.4f}"
-    )
-    print(
-        "Mean citation recall: "
-        f"{report.mean_citation_recall:.4f}"
-    )
-    print(
-        "Mean semantic similarity: "
-        f"{report.mean_semantic_similarity:.4f}"
-    )
-    print(
-        "Mean response latency: "
-        f"{report.mean_latency_seconds:.3f} s"
-    )
+    print(f"Mean citation precision: {report.mean_citation_precision:.4f}")
+    print(f"Mean citation recall: {report.mean_citation_recall:.4f}")
+    print(f"Mean semantic similarity: {report.mean_semantic_similarity:.4f}")
+    print(f"Mean response latency: {report.mean_latency_seconds:.3f} s")
+    print(f"Mean faithfulness: {report.mean_faithfulness_score:.4f}")
+    print(f"Mean completeness: {report.mean_completeness_score:.4f}")
+    print(f"Mean answer relevance: {report.mean_answer_relevance_score:.4f}")
+    print(f"Mean language correctness: {report.mean_language_correctness_score:.4f}")
 
     print("\nQuestion results:")
 
     for result in report.question_results:
         print(f"\n- {result.question_id}")
-        print(
-            "  Citation precision: "
-            f"{result.citation_precision:.4f}"
-        )
-        print(
-            "  Citation recall: "
-            f"{result.citation_recall:.4f}"
-        )
-        print(
-            "  Semantic similarity: "
-            f"{result.semantic_similarity:.4f}"
-        )
+        print(f"  Citation precision: {result.citation_precision:.4f}")
+        print(f"  Citation recall: {result.citation_recall:.4f}")
+        print(f"  Semantic similarity: {result.semantic_similarity:.4f}")
         print(f"  Latency: {result.latency_seconds:.3f} s")
         print(f"  Cited chunks: {result.cited_chunk_ids}")
         print(f"  Answer: {result.generated_answer}")
+        print(f"  Faithfulness: {result.faithfulness_score:.4f}")
+        print(f"  Reason: {result.faithfulness_reason}")
+        print(f"  Completeness: {result.completeness_score:.4f}")
+        print(f"  Reason: {result.completeness_reason}")
+        print(f"  Answer relevance: {result.answer_relevance_score:.4f}")
+        print(f"  Reason: {result.answer_relevance_reason}")
+        print(f"  Language correctness: {result.language_correctness_score:.4f}")
+        print(f"  Reason: {result.language_correctness_reason}")
 
 
 def main() -> None:

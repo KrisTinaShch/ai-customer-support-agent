@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 
+from support_agent.evaluation.judge import GenerationJudge
 from support_agent.evaluation.runner import (
     run_generation_evaluation,
     run_retrieval_evaluation,
@@ -12,6 +13,8 @@ from support_agent.evaluation.runner import (
 from support_agent.evaluation.schemas import (
     GenerationEvaluationDataset,
     GenerationEvaluationQuestion,
+    GenerationJudgeResult,
+    JudgeMetricResult,
     RetrievalEvaluationDataset,
     RetrievalEvaluationQuestion,
 )
@@ -186,11 +189,34 @@ def test_run_generation_evaluation_builds_report() -> None:
         [1.0, 0.0],
     ]
 
+    judge = Mock(spec=GenerationJudge)
+    judge.evaluate = AsyncMock(
+        return_value=GenerationJudgeResult(
+            faithfulness=JudgeMetricResult(
+                score=1.0,
+                reason="All claims are supported.",
+            ),
+            completeness=JudgeMetricResult(
+                score=0.5,
+                reason="An important fact is missing.",
+            ),
+            answer_relevance=JudgeMetricResult(
+                score=0.75,
+                reason="The answer contains repetition.",
+            ),
+            language_correctness=JudgeMetricResult(
+                score=1.0,
+                reason="The language is correct.",
+            ),
+        )
+    )
+
     report = asyncio.run(
         run_generation_evaluation(
             answer_service=answer_service,
             embedding_service=embedding_service,
             dataset=dataset,
+            judge=judge,
         )
     )
 
@@ -199,6 +225,10 @@ def test_run_generation_evaluation_builds_report() -> None:
     assert report.mean_semantic_similarity == pytest.approx(1.0)
     assert report.mean_latency_seconds >= 0.0
     assert len(report.question_results) == 1
+    assert report.mean_faithfulness_score == pytest.approx(1.0)
+    assert report.mean_completeness_score == pytest.approx(0.5)
+    assert report.mean_answer_relevance_score == pytest.approx(0.75)
+    assert report.mean_language_correctness_score == pytest.approx(1.0)
 
     result = report.question_results[0]
 
@@ -215,3 +245,5 @@ def test_run_generation_evaluation_builds_report() -> None:
         question="Can I return this product?",
         language=DocumentLanguage.ENGLISH,
     )
+
+    judge.evaluate.assert_awaited_once()
