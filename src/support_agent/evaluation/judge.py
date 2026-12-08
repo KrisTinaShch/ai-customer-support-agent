@@ -15,10 +15,16 @@ Evaluate the provided answer using four independent metrics:
 1. Faithfulness:
    Every factual claim must be supported by the provided sources.
    Penalize contradictions, unsupported claims, and invented facts.
+   Do not penalize missing information under faithfulness.
+   Evaluate omissions only under completeness.
 
 2. Completeness:
    The answer must include the essential facts needed to answer the
-   question. Use the reference answer as a guide to the required facts.
+   question. Treat the question and reference answer as the authoritative
+   definition of the required information.
+   Do not require extra details merely because they appear in the sources.
+   Use the sources to verify faithfulness. Do not expand the completeness
+   requirements beyond the question and reference answer.
 
 3. Answer relevance:
    The answer must directly address the question.

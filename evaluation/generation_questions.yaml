@@ -11,7 +11,7 @@ questions:
 
   - question_id: bg-returns-wrong-product
     language: bg
-    query: Получих грешен продукт. Каква информация трябва да изпратя на поддръжката?
+    query: Получих грешен продукт. Какво трябва да направя и каква информация трябва да изпратя на поддръжката?
     relevant_chunk_ids:
       - returns-policy-bg:2
     reference_answer: >

@@ -43,6 +43,15 @@ def _make_source() -> CitedSource:
     )
 
 
+def test_judge_prompt_keeps_faithfulness_and_completeness_separate() -> None:
+    normalized_prompt = " ".join(JUDGE_SYSTEM_PROMPT.lower().split())
+
+    assert "do not penalize missing information under faithfulness" in normalized_prompt
+    assert "question and reference answer" in normalized_prompt
+    assert "do not require extra details" in normalized_prompt
+    assert "do not expand the completeness requirements" in normalized_prompt
+
+
 def test_generation_judge_parses_valid_response() -> None:
     answer_generator = Mock(spec=AnswerGenerator)
     answer_generator.generate = AsyncMock(
