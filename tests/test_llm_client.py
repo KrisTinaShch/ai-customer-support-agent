@@ -85,6 +85,10 @@ def test_generate_returns_cleaned_model_content(
         ],
         stream=False,
         think=False,
+        options={
+            "temperature": 0.0,
+            "seed": 42,
+        },
     )
 
     asyncio.run(chat_client.close())
@@ -176,4 +180,16 @@ def test_client_rejects_invalid_timeout() -> None:
             base_url="http://ollama.test",
             model="test-model",
             timeout_seconds=0,
+        )
+
+
+def test_client_rejects_negative_temperature() -> None:
+    with pytest.raises(
+        ValueError,
+        match="temperature must not be negative",
+    ):
+        OllamaChatClient(
+            base_url="http://ollama.test",
+            model="test-model",
+            temperature=-0.1,
         )

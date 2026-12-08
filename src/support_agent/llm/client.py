@@ -32,11 +32,18 @@ class OllamaChatClient:
         base_url: str,
         model: str,
         timeout_seconds: float = 120.0,
+        temperature: float = 0.0,
+        seed: int = 42,
     ) -> None:
         if timeout_seconds <= 0:
             raise ValueError("Ollama timeout must be greater than zero.")
 
+        if temperature < 0:
+            raise ValueError("Ollama temperature must not be negative.")
+
         self.model = model
+        self.temperature = temperature
+        self.seed = seed
         self.client = AsyncClient(
             host=base_url,
             timeout=timeout_seconds,
@@ -63,6 +70,10 @@ class OllamaChatClient:
                 ],
                 stream=False,
                 think=False,
+                options={
+                    "temperature": self.temperature,
+                    "seed": self.seed,
+                },
             )
         except httpx.TimeoutException as error:
             raise ModelTimeoutError("The language model request timed out.") from error
