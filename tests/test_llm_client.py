@@ -17,7 +17,9 @@ from support_agent.llm.client import (
     ModelTimeoutError,
     ModelUnavailableError,
     OllamaChatClient,
+    InvalidStructuredResponseError,
 )
+from support_agent.llm.schemas import AnswerPlan
 
 
 def _build_client(
@@ -85,6 +87,7 @@ def test_generate_returns_cleaned_model_content(
         ],
         stream=False,
         think=False,
+        format=None,
         options={
             "temperature": 0.0,
             "seed": 42,
@@ -93,6 +96,88 @@ def test_generate_returns_cleaned_model_content(
 
     asyncio.run(chat_client.close())
     sdk_client.close.assert_awaited_once_with()
+
+
+def test_generate_structured_returns_validated_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    response = ChatResponse(
+        message={
+            "role": "assistant",
+            "content": (
+                '{"has_sufficient_context": true, '
+                '"facts": ['
+                '{"text": "Provide the order number.", '
+                '"source_position": 1}'
+                "]}"
+            ),
+        }
+    )
+    chat_client, sdk_client = _build_client(
+        monkeypatch,
+        response=response,
+    )
+
+    plan = asyncio.run(
+        chat_client.generate_structured(
+            system_prompt="Extract relevant facts.",
+            user_prompt="Context and question",
+            response_model=AnswerPlan,
+        )
+    )
+
+    assert plan.has_sufficient_context is True
+    assert len(plan.facts) == 1
+    assert plan.facts[0].text == "Provide the order number."
+    assert plan.facts[0].source_position == 1
+
+    sdk_client.chat.assert_awaited_once_with(
+        model="test-model",
+        messages=[
+            {
+                "role": "system",
+                "content": "Extract relevant facts.",
+            },
+            {
+                "role": "user",
+                "content": "Context and question",
+            },
+        ],
+        stream=False,
+        think=False,
+        format=AnswerPlan.model_json_schema(),
+        options={
+            "temperature": 0.0,
+            "seed": 42,
+        },
+    )
+
+
+def test_generate_structured_rejects_invalid_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    response = ChatResponse(
+        message={
+            "role": "assistant",
+            "content": ('{"has_sufficient_context": "unknown", "facts": []}'),
+        }
+    )
+    chat_client, _ = _build_client(
+        monkeypatch,
+        response=response,
+    )
+
+    with pytest.raises(
+        InvalidStructuredResponseError,
+        match="invalid structured response",
+    ):
+        asyncio.run(
+            chat_client.generate_structured(
+                system_prompt="Extract relevant facts.",
+                user_prompt="Context and question",
+                response_model=AnswerPlan,
+            )
+        )
 
 
 @pytest.mark.parametrize(
