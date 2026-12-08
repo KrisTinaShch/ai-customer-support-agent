@@ -1,8 +1,16 @@
+from typing import Any, TypeVar
+
 import httpx
 from ollama import (
     AsyncClient,
     ChatResponse,
     ResponseError,
+)
+from pydantic import BaseModel, ValidationError
+
+StructuredResponseT = TypeVar(
+    "StructuredResponseT",
+    bound=BaseModel,
 )
 
 
@@ -19,6 +27,10 @@ class ModelTimeoutError(ModelError):
 
 
 class ModelResponseError(ModelError):
+    pass
+
+
+class InvalidStructuredResponseError(ModelResponseError):
     pass
 
 
@@ -55,6 +67,39 @@ class OllamaChatClient:
         system_prompt: str,
         user_prompt: str,
     ) -> str:
+        return await self._generate_content(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            response_format=None,
+        )
+
+    async def generate_structured(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        response_model: type[StructuredResponseT],
+    ) -> StructuredResponseT:
+        content = await self._generate_content(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            response_format=response_model.model_json_schema(),
+        )
+
+        try:
+            return response_model.model_validate_json(content)
+        except ValidationError as error:
+            raise InvalidStructuredResponseError(
+                "Ollama returned an invalid structured response."
+            ) from error
+
+    async def _generate_content(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        response_format: dict[str, Any] | None,
+    ) -> str:
         try:
             response: ChatResponse = await self.client.chat(
                 model=self.model,
@@ -70,6 +115,7 @@ class OllamaChatClient:
                 ],
                 stream=False,
                 think=False,
+                format=response_format,
                 options={
                     "temperature": self.temperature,
                     "seed": self.seed,

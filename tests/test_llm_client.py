@@ -12,12 +12,12 @@ from ollama import (
 import support_agent.llm.client as client_module
 from support_agent.llm.client import (
     EmptyModelResponseError,
+    InvalidStructuredResponseError,
     ModelError,
     ModelResponseError,
     ModelTimeoutError,
     ModelUnavailableError,
     OllamaChatClient,
-    InvalidStructuredResponseError,
 )
 from support_agent.llm.schemas import AnswerPlan
 

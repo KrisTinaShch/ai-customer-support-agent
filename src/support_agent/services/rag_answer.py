@@ -6,9 +6,11 @@ from support_agent.llm.citations import (
     CitedSource,
     resolve_citations,
 )
+from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.llm.prompts import (
     SYSTEM_PROMPT,
-    build_rag_user_prompt,
+    EmptyContextError,
+    build_answer_from_plan_prompt,
 )
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.rag.search import SemanticSearch
@@ -34,6 +36,7 @@ class RagAnswerService:
         self,
         *,
         search_engine: SemanticSearch,
+        fact_extractor: FactExtractor,
         answer_generator: AnswerGenerator,
         result_limit: int = 3,
     ) -> None:
@@ -41,6 +44,7 @@ class RagAnswerService:
             raise ValueError("Result limit must be at least 1.")
 
         self.search_engine = search_engine
+        self.fact_extractor = fact_extractor
         self.answer_generator = answer_generator
         self.result_limit = result_limit
 
@@ -64,9 +68,17 @@ class RagAnswerService:
 
         chunks = tuple(result.chunk for result in search_results)
 
-        user_prompt = build_rag_user_prompt(
+        if not chunks:
+            raise EmptyContextError("At least one knowledge chunk is required.")
+
+        plan = await self.fact_extractor.extract(
             question=cleaned_question,
             chunks=chunks,
+        )
+
+        user_prompt = build_answer_from_plan_prompt(
+            question=cleaned_question,
+            plan=plan,
         )
 
         generated_answer = await self.answer_generator.generate(

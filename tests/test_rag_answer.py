@@ -5,9 +5,15 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.llm.prompts import (
     SYSTEM_PROMPT,
     EmptyContextError,
+    build_answer_from_plan_prompt,
+)
+from support_agent.llm.schemas import (
+    AnswerPlan,
+    ExtractedFact,
 )
 from support_agent.rag.schemas import (
     DocumentCategory,
@@ -44,8 +50,32 @@ def _make_chunk() -> KnowledgeChunk:
     )
 
 
+def _make_plan() -> AnswerPlan:
+    return AnswerPlan(
+        has_sufficient_context=True,
+        facts=[
+            ExtractedFact(
+                text=(
+                    "Адресът не може да бъде променен, "
+                    "след като поръчката е предадена на куриера."
+                ),
+                source_position=1,
+            )
+        ],
+    )
+
+
+def _make_fact_extractor(
+    plan: AnswerPlan,
+) -> Mock:
+    fact_extractor = Mock(spec=FactExtractor)
+    fact_extractor.extract = AsyncMock(return_value=plan)
+    return fact_extractor
+
+
 def test_answer_searches_builds_prompt_and_generates_answer() -> None:
     chunk = _make_chunk()
+    plan = _make_plan()
 
     search_engine = Mock(spec=SemanticSearch)
     search_engine.search.return_value = [
@@ -59,9 +89,11 @@ def test_answer_searches_builds_prompt_and_generates_answer() -> None:
     answer_generator.generate = AsyncMock(
         return_value=("Адресът не може да бъде променен след изпращането. [Source 1]")
     )
+    fact_extractor = _make_fact_extractor(plan)
 
     service = RagAnswerService(
         search_engine=search_engine,
+        fact_extractor=fact_extractor,
         answer_generator=answer_generator,
     )
 
@@ -78,14 +110,18 @@ def test_answer_searches_builds_prompt_and_generates_answer() -> None:
         language=DocumentLanguage.BULGARIAN,
     )
 
+    fact_extractor.extract.assert_awaited_once_with(
+        question="Мога ли да променя адреса?",
+        chunks=(chunk,),
+    )
+
     answer_generator.generate.assert_awaited_once()
 
     generate_call = answer_generator.generate.await_args
     assert generate_call.kwargs["system_prompt"] == SYSTEM_PROMPT
-    assert "[Source 1]" in generate_call.kwargs["user_prompt"]
-    assert chunk.content in generate_call.kwargs["user_prompt"]
-    assert (
-        "Question:\nМога ли да променя адреса?" in generate_call.kwargs["user_prompt"]
+    assert generate_call.kwargs["user_prompt"] == build_answer_from_plan_prompt(
+        question="Мога ли да променя адреса?",
+        plan=plan,
     )
 
     assert result.answer.endswith("[Source 1]")
@@ -96,11 +132,13 @@ def test_answer_searches_builds_prompt_and_generates_answer() -> None:
 
 def test_answer_rejects_empty_question_before_search() -> None:
     search_engine = Mock(spec=SemanticSearch)
+    fact_extractor = _make_fact_extractor(_make_plan())
     answer_generator = Mock(spec=AnswerGenerator)
     answer_generator.generate = AsyncMock()
 
     service = RagAnswerService(
         search_engine=search_engine,
+        fact_extractor=fact_extractor,
         answer_generator=answer_generator,
     )
 
@@ -116,6 +154,7 @@ def test_answer_rejects_empty_question_before_search() -> None:
         )
 
     search_engine.search.assert_not_called()
+    fact_extractor.extract.assert_not_awaited()
     answer_generator.generate.assert_not_awaited()
 
 
@@ -123,11 +162,13 @@ def test_answer_rejects_empty_search_results() -> None:
     search_engine = Mock(spec=SemanticSearch)
     search_engine.search.return_value = []
 
+    fact_extractor = _make_fact_extractor(_make_plan())
     answer_generator = Mock(spec=AnswerGenerator)
     answer_generator.generate = AsyncMock()
 
     service = RagAnswerService(
         search_engine=search_engine,
+        fact_extractor=fact_extractor,
         answer_generator=answer_generator,
     )
 
@@ -142,6 +183,7 @@ def test_answer_rejects_empty_search_results() -> None:
             )
         )
 
+    fact_extractor.extract.assert_not_awaited()
     answer_generator.generate.assert_not_awaited()
 
 
@@ -152,6 +194,7 @@ def test_service_rejects_invalid_result_limit() -> None:
     ):
         RagAnswerService(
             search_engine=Mock(spec=SemanticSearch),
+            fact_extractor=Mock(spec=FactExtractor),
             answer_generator=Mock(spec=AnswerGenerator),
             result_limit=0,
         )

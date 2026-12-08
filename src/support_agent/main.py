@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.api.chat import router as chat_router
 from support_agent.api.orders import router as orders_router
 from support_agent.core.config import Settings
@@ -32,6 +33,9 @@ async def lifespan(
         temperature=settings.ollama_temperature,
         seed=settings.ollama_seed,
     )
+    fact_extractor = FactExtractor(
+        generator=chat_client,
+    )
 
     try:
         embedding_service = EmbeddingService()
@@ -49,6 +53,7 @@ async def lifespan(
 
         app.state.rag_answer_service = RagAnswerService(
             search_engine=search_engine,
+            fact_extractor=fact_extractor,
             answer_generator=chat_client,
             result_limit=3,
         )

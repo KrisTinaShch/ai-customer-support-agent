@@ -5,7 +5,12 @@ import pytest
 
 from support_agent.llm.prompts import (
     EmptyContextError,
+    build_answer_from_plan_prompt,
     build_rag_user_prompt,
+)
+from support_agent.llm.schemas import (
+    AnswerPlan,
+    ExtractedFact,
 )
 from support_agent.rag.schemas import (
     DocumentCategory,
@@ -95,3 +100,44 @@ def test_build_rag_user_prompt_rejects_empty_context() -> None:
             question="Can I change my delivery address?",
             chunks=[],
         )
+
+
+def test_build_answer_from_plan_prompt_formats_facts() -> None:
+    plan = AnswerPlan(
+        has_sufficient_context=True,
+        facts=[
+            ExtractedFact(
+                text="Provide the order number.",
+                source_position=1,
+            ),
+            ExtractedFact(
+                text="Provide photographs of the product.",
+                source_position=2,
+            ),
+        ],
+    )
+
+    prompt = build_answer_from_plan_prompt(
+        question="  What should I provide?  ",
+        plan=plan,
+    )
+
+    assert "Context status: sufficient" in prompt
+    assert "- Provide the order number. [Source 1]" in prompt
+    assert "- Provide photographs of the product. [Source 2]" in prompt
+    assert "Question:\nWhat should I provide?" in prompt
+
+
+def test_build_answer_from_plan_prompt_handles_insufficient_context() -> None:
+    plan = AnswerPlan(
+        has_sufficient_context=False,
+        facts=[],
+    )
+
+    prompt = build_answer_from_plan_prompt(
+        question="What information is required?",
+        plan=plan,
+    )
+
+    assert "Context status: insufficient" in prompt
+    assert "No directly relevant facts were found." in prompt

@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 
+from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.core.config import Settings
 from support_agent.evaluation.judge import GenerationJudge
 from support_agent.evaluation.loaders import (
@@ -34,6 +35,9 @@ async def run_evaluation() -> None:
         temperature=settings.ollama_temperature,
         seed=settings.ollama_seed,
     )
+    fact_extractor = FactExtractor(
+        generator=chat_client,
+    )
     judge = GenerationJudge(
         answer_generator=chat_client,
     )
@@ -54,6 +58,7 @@ async def run_evaluation() -> None:
 
         answer_service = RagAnswerService(
             search_engine=search_engine,
+            fact_extractor=fact_extractor,
             answer_generator=chat_client,
             result_limit=3,
         )

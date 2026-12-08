@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 
+from support_agent.llm.schemas import AnswerPlan
 from support_agent.rag.schemas import KnowledgeChunk
 
 SYSTEM_PROMPT = """
@@ -63,6 +64,31 @@ def build_rag_user_prompt(
     context = "\n\n".join(context_blocks)
 
     return f"Context:\n\n{context}\n\nQuestion:\n{cleaned_question}"
+
+
+def build_answer_from_plan_prompt(
+    *,
+    question: str,
+    plan: AnswerPlan,
+) -> str:
+    cleaned_question = question.strip()
+
+    if not cleaned_question:
+        raise ValueError("Question must not be empty.")
+
+    fact_lines = [
+        f"- {fact.text} [Source {fact.source_position}]" for fact in plan.facts
+    ]
+
+    facts_text = "\n".join(fact_lines) or "No directly relevant facts were found."
+
+    context_status = "sufficient" if plan.has_sufficient_context else "insufficient"
+
+    return (
+        f"Context status: {context_status}\n\n"
+        f"Context facts:\n{facts_text}\n\n"
+        f"Question:\n{cleaned_question}"
+    )
 
 
 def _format_context_chunk(
