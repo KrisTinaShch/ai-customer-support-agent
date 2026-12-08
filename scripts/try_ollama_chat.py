@@ -31,6 +31,9 @@ async def main() -> None:
     client = OllamaChatClient(
         base_url=settings.ollama_base_url,
         model=settings.ollama_model,
+        timeout_seconds=settings.ollama_timeout_seconds,
+        temperature=settings.ollama_temperature,
+        seed=settings.ollama_seed,
     )
 
     try:

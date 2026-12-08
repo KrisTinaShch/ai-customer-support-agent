@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen3:4b-instruct"
     ollama_timeout_seconds: float = 120.0
+    ollama_temperature: float = 0.0
+    ollama_seed: int = 42
 
     model_config = SettingsConfigDict(
         env_file=".env",
