@@ -6,41 +6,87 @@ from support_agent.agent.state import AgentState
 from support_agent.agent.workflow import build_agent_graph
 from support_agent.core.config import Settings
 from support_agent.llm.client import OllamaChatClient
+from support_agent.llm.fact_extraction import FactExtractor
+from support_agent.rag.embeddings import EmbeddingService
+from support_agent.rag.qdrant import create_qdrant_client
+from support_agent.rag.reranking import (
+    CrossEncoderReranker,
+    RerankingSearch,
+)
 from support_agent.rag.schemas import DocumentLanguage
+from support_agent.rag.search import QdrantHybridSearch
+from support_agent.services.rag_answer import RagAnswerService
 
 
 async def main() -> None:
     settings = Settings()
 
-    client = OllamaChatClient(
+    qdrant_client = create_qdrant_client()
+    chat_client = OllamaChatClient(
         base_url=settings.ollama_base_url,
         model=settings.ollama_model,
         timeout_seconds=settings.ollama_timeout_seconds,
         temperature=settings.ollama_temperature,
         seed=settings.ollama_seed,
     )
-    router = AgentRouter(generator=client)
-    nodes = AgentNodes(router=router)
-    graph = build_agent_graph(nodes=nodes)
-
-    initial_state = AgentState(
-        message=("Where is order DEMO-1001? If it has not shipped, cancel it."),
-        language=DocumentLanguage.ENGLISH,
-    )
 
     try:
+        embedding_service = EmbeddingService()
+
+        hybrid_search = QdrantHybridSearch(
+            client=qdrant_client,
+            embedding_service=embedding_service,
+        )
+
+        search_engine = RerankingSearch(
+            search_engine=hybrid_search,
+            reranker=CrossEncoderReranker(),
+            candidate_limit=5,
+        )
+
+        fact_extractor = FactExtractor(
+            generator=chat_client,
+        )
+
+        rag_answer_service = RagAnswerService(
+            search_engine=search_engine,
+            fact_extractor=fact_extractor,
+            answer_generator=chat_client,
+            result_limit=3,
+        )
+
+        router = AgentRouter(
+            generator=chat_client,
+        )
+
+        nodes = AgentNodes(
+            router=router,
+            rag_answer_service=rag_answer_service,
+        )
+
+        graph = build_agent_graph(
+            nodes=nodes,
+        )
+
+        initial_state = AgentState(
+            message="Какъв е срокът за връщане на неизползван продукт?",
+            language=DocumentLanguage.BULGARIAN,
+        )
+
         final_state = await graph.ainvoke(initial_state)
     finally:
-        await client.close()
+        await chat_client.close()
+        qdrant_client.close()
 
     decision = final_state["decision"]
 
     print("\nFinal agent state:\n")
-    print(f"Message: {final_state['message']}")
-    print(f"Language: {final_state['language'].value}")
     print(f"Action: {decision.action.value}")
-    print(f"Order number: {decision.order_number}")
-    print(f"Reason: {decision.routing_reason}")
+    print(f"Answer: {final_state['answer']}")
+    print("Sources:")
+
+    for source in final_state["sources"]:
+        print(f"- {source.chunk.document_title}: {source.chunk.section_title}")
 
 
 if __name__ == "__main__":

@@ -17,6 +17,11 @@ def build_agent_graph(
         nodes.classify_request,
     )
 
+    workflow.add_node(
+        "search_knowledge",
+        nodes.search_knowledge,
+    )
+
     workflow.add_edge(
         START,
         "classify_request",
@@ -26,11 +31,16 @@ def build_agent_graph(
         "classify_request",
         route_agent_action,
         {
-            AgentAction.SEARCH_KNOWLEDGE: END,
+            AgentAction.SEARCH_KNOWLEDGE: "search_knowledge",
             AgentAction.GET_ORDER: END,
             AgentAction.REQUEST_CANCELLATION: END,
             AgentAction.UNSUPPORTED: END,
         },
+    )
+
+    workflow.add_edge(
+        "search_knowledge",
+        END,
     )
 
     return workflow.compile()
