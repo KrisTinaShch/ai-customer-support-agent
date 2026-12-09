@@ -1,6 +1,6 @@
 import asyncio
 from decimal import Decimal
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +11,7 @@ from support_agent.schemas.order import OrderStatus
 from support_agent.services.order_cancellation import (
     CancellationNotAllowedError,
     ConfirmationRequiredError,
+    OrderCancellationService,
 )
 
 
@@ -101,3 +102,45 @@ def test_cancel_order_changes_status_and_commits(
     assert result is order
     assert order.status is OrderStatus.CANCELED
     session.commit.assert_awaited_once_with()
+
+
+def test_order_cancellation_service_manages_session_and_returns_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    order = Order(
+        order_number="DEMO-1002",
+        customer_email="maria.demo@example.com",
+        status=OrderStatus.CANCELED,
+        total_amount=Decimal("249.00"),
+        currency="EUR",
+    )
+    cancel_order_mock = AsyncMock(return_value=order)
+    session = AsyncMock(spec=AsyncSession)
+    session_context = MagicMock()
+    session_context.__aenter__ = AsyncMock(return_value=session)
+    session_context.__aexit__ = AsyncMock(return_value=None)
+    session_factory = MagicMock(return_value=session_context)
+    service = OrderCancellationService(session_factory)
+
+    monkeypatch.setattr(
+        cancellation_service,
+        "cancel_order",
+        cancel_order_mock,
+    )
+
+    result = asyncio.run(
+        service.cancel(
+            "DEMO-1002",
+            confirmed=True,
+        )
+    )
+
+    assert result.order_number == "DEMO-1002"
+    assert result.status is OrderStatus.CANCELED
+    assert result.can_be_canceled is False
+    cancel_order_mock.assert_awaited_once_with(
+        session,
+        "DEMO-1002",
+        confirmed=True,
+    )
+    session_context.__aexit__.assert_awaited_once()
