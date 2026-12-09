@@ -5,6 +5,7 @@ from support_agent.agent.router import AgentRouter
 from support_agent.agent.state import AgentState
 from support_agent.agent.workflow import build_agent_graph
 from support_agent.core.config import Settings
+from support_agent.db.session import async_session_factory
 from support_agent.llm.client import OllamaChatClient
 from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.rag.embeddings import EmbeddingService
@@ -15,6 +16,7 @@ from support_agent.rag.reranking import (
 )
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.rag.search import QdrantHybridSearch
+from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.rag_answer import RagAnswerService
 
 
@@ -62,6 +64,9 @@ async def main() -> None:
         nodes = AgentNodes(
             router=router,
             rag_answer_service=rag_answer_service,
+            order_lookup_service=OrderLookupService(
+                async_session_factory,
+            ),
         )
 
         graph = build_agent_graph(
@@ -69,8 +74,8 @@ async def main() -> None:
         )
 
         initial_state = AgentState(
-            message="Какъв е срокът за връщане на неизползван продукт?",
-            language=DocumentLanguage.BULGARIAN,
+            message="Where is order DEMO-1001?",
+            language=DocumentLanguage.ENGLISH,
         )
 
         final_state = await graph.ainvoke(initial_state)

@@ -6,6 +6,8 @@ from support_agent.agent.router import AgentRouter
 from support_agent.agent.schemas import AgentAction, AgentDecision
 from support_agent.agent.state import AgentState
 from support_agent.rag.schemas import DocumentLanguage
+from support_agent.schemas.order import OrderResponse, OrderStatus
+from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.rag_answer import RagAnswer, RagAnswerService
 
 
@@ -18,9 +20,11 @@ def test_classify_request_returns_decision_update() -> None:
     router = Mock(spec=AgentRouter)
     router.decide = AsyncMock(return_value=decision)
     rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
     nodes = AgentNodes(
         router=router,
         rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
     )
     state = AgentState(
         message="Where is my order DEMO-1001?",
@@ -38,6 +42,7 @@ def test_classify_request_returns_decision_update() -> None:
 def test_search_knowledge_returns_rag_answer_update() -> None:
     router = Mock(spec=AgentRouter)
     rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
     rag_answer_service.answer = AsyncMock(
         return_value=RagAnswer(
             answer="Products can be returned within 14 days. [Source 1]",
@@ -47,6 +52,7 @@ def test_search_knowledge_returns_rag_answer_update() -> None:
     nodes = AgentNodes(
         router=router,
         rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
     )
     state = AgentState(
         message="How long do I have to return a product?",
@@ -64,3 +70,99 @@ def test_search_knowledge_returns_rag_answer_update() -> None:
         question="How long do I have to return a product?",
         language=DocumentLanguage.ENGLISH,
     )
+
+
+def test_get_order_returns_database_result() -> None:
+    order = OrderResponse(
+        order_number="DEMO-1001",
+        status=OrderStatus.PENDING,
+        can_be_canceled=True,
+    )
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
+    order_lookup_service.get_order = AsyncMock(return_value=order)
+    nodes = AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+    )
+    state = AgentState(
+        message="Where is order DEMO-1001?",
+        language=DocumentLanguage.ENGLISH,
+        decision=AgentDecision(
+            action=AgentAction.GET_ORDER,
+            order_number="DEMO-1001",
+            routing_reason="The customer asks for the order status.",
+        ),
+    )
+
+    update = asyncio.run(nodes.get_order(state))
+
+    assert update == {
+        "answer": ('Order DEMO-1001 has status "pending". The order can be canceled.'),
+        "sources": (),
+        "order": order,
+        "requires_confirmation": False,
+    }
+    order_lookup_service.get_order.assert_awaited_once_with("DEMO-1001")
+
+
+def test_get_order_asks_for_missing_order_number() -> None:
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
+    order_lookup_service.get_order = AsyncMock()
+    nodes = AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+    )
+    state = AgentState(
+        message="Къде е поръчката ми?",
+        language=DocumentLanguage.BULGARIAN,
+        decision=AgentDecision(
+            action=AgentAction.GET_ORDER,
+            order_number=None,
+            routing_reason="The customer did not provide an order number.",
+        ),
+    )
+
+    update = asyncio.run(nodes.get_order(state))
+
+    assert update == {
+        "answer": "Моля, посочете номера на поръчката.",
+        "sources": (),
+        "requires_confirmation": False,
+    }
+    order_lookup_service.get_order.assert_not_awaited()
+
+
+def test_get_order_reports_unknown_order() -> None:
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
+    order_lookup_service.get_order = AsyncMock(return_value=None)
+    nodes = AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+    )
+    state = AgentState(
+        message="Where is order DEMO-9999?",
+        language=DocumentLanguage.ENGLISH,
+        decision=AgentDecision(
+            action=AgentAction.GET_ORDER,
+            order_number="DEMO-9999",
+            routing_reason="The customer asks for the order status.",
+        ),
+    )
+
+    update = asyncio.run(nodes.get_order(state))
+
+    assert update == {
+        "answer": "Order DEMO-9999 was not found.",
+        "sources": (),
+        "requires_confirmation": False,
+    }
+    order_lookup_service.get_order.assert_awaited_once_with("DEMO-9999")
