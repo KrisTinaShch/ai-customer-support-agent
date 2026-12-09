@@ -74,7 +74,7 @@ async def main() -> None:
         )
 
         initial_state = AgentState(
-            message="Where is order DEMO-1001?",
+            message="Cancel order DEMO-1002.",
             language=DocumentLanguage.ENGLISH,
         )
 
@@ -88,6 +88,7 @@ async def main() -> None:
     print("\nFinal agent state:\n")
     print(f"Action: {decision.action.value}")
     print(f"Answer: {final_state['answer']}")
+    print(f"Requires confirmation: {final_state['requires_confirmation']}")
     print("Sources:")
 
     for source in final_state["sources"]:

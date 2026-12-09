@@ -20,7 +20,15 @@ def test_agent_graph_routes_every_supported_action(
 ) -> None:
     decision = AgentDecision(
         action=action,
-        order_number=("DEMO-1001" if action is AgentAction.GET_ORDER else None),
+        order_number=(
+            "DEMO-1001"
+            if action
+            in {
+                AgentAction.GET_ORDER,
+                AgentAction.REQUEST_CANCELLATION,
+            }
+            else None
+        ),
         routing_reason="Test routing decision.",
     )
     router = Mock(spec=AgentRouter)
@@ -77,6 +85,15 @@ def test_agent_graph_routes_every_supported_action(
         assert result["sources"] == ()
         assert result["order"].order_number == "DEMO-1001"
         assert result["requires_confirmation"] is False
+        rag_answer_service.answer.assert_not_awaited()
+        order_lookup_service.get_order.assert_awaited_once_with("DEMO-1001")
+    elif action is AgentAction.REQUEST_CANCELLATION:
+        assert result["answer"] == (
+            "Order DEMO-1001 can be canceled. Do you confirm the cancellation?"
+        )
+        assert result["sources"] == ()
+        assert result["order"].order_number == "DEMO-1001"
+        assert result["requires_confirmation"] is True
         rag_answer_service.answer.assert_not_awaited()
         order_lookup_service.get_order.assert_awaited_once_with("DEMO-1001")
     else:

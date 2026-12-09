@@ -119,3 +119,80 @@ class AgentNodes:
             "order": order,
             "requires_confirmation": False,
         }
+
+    async def request_cancellation(
+        self,
+        state: AgentState,
+    ) -> dict[str, object]:
+        decision = state["decision"]
+        language = state["language"]
+        order_number = decision.order_number
+
+        if order_number is None:
+            answer = (
+                "Моля, посочете номера на поръчката, която искате да отмените."
+                if language is DocumentLanguage.BULGARIAN
+                else "Please provide the number of the order you want to cancel."
+            )
+
+            return {
+                "answer": answer,
+                "sources": (),
+                "requires_confirmation": False,
+            }
+
+        order = await self.order_lookup_service.get_order(
+            order_number,
+        )
+
+        if order is None:
+            answer = (
+                f"Не беше намерена поръчка с номер {order_number}."
+                if language is DocumentLanguage.BULGARIAN
+                else f"Order {order_number} was not found."
+            )
+
+            return {
+                "answer": answer,
+                "sources": (),
+                "requires_confirmation": False,
+            }
+
+        if not order.can_be_canceled:
+            if language is DocumentLanguage.BULGARIAN:
+                status_label = BULGARIAN_ORDER_STATUS_LABELS[order.status]
+                answer = (
+                    f"Поръчка {order.order_number} е със статус "
+                    f"„{status_label}“ и не може да бъде отменена."
+                )
+            else:
+                answer = (
+                    f"Order {order.order_number} has status "
+                    f'"{order.status.value}" and cannot be canceled.'
+                )
+
+            return {
+                "answer": answer,
+                "sources": (),
+                "order": order,
+                "requires_confirmation": False,
+            }
+
+        answer = (
+            (
+                f"Поръчка {order.order_number} може да бъде отменена. "
+                "Потвърждавате ли отмяната?"
+            )
+            if language is DocumentLanguage.BULGARIAN
+            else (
+                f"Order {order.order_number} can be canceled. "
+                "Do you confirm the cancellation?"
+            )
+        )
+
+        return {
+            "answer": answer,
+            "sources": (),
+            "order": order,
+            "requires_confirmation": True,
+        }

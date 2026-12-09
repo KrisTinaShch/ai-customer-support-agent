@@ -166,3 +166,105 @@ def test_get_order_reports_unknown_order() -> None:
         "requires_confirmation": False,
     }
     order_lookup_service.get_order.assert_awaited_once_with("DEMO-9999")
+
+
+def test_request_cancellation_requires_confirmation_for_cancelable_order() -> None:
+    order = OrderResponse(
+        order_number="DEMO-1002",
+        status=OrderStatus.PROCESSING,
+        can_be_canceled=True,
+    )
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
+    order_lookup_service.get_order = AsyncMock(return_value=order)
+    nodes = AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+    )
+    state = AgentState(
+        message="Cancel order DEMO-1002.",
+        language=DocumentLanguage.ENGLISH,
+        decision=AgentDecision(
+            action=AgentAction.REQUEST_CANCELLATION,
+            order_number="DEMO-1002",
+            routing_reason="The customer asks to cancel the order.",
+        ),
+    )
+
+    update = asyncio.run(nodes.request_cancellation(state))
+
+    assert update == {
+        "answer": ("Order DEMO-1002 can be canceled. Do you confirm the cancellation?"),
+        "sources": (),
+        "order": order,
+        "requires_confirmation": True,
+    }
+    order_lookup_service.get_order.assert_awaited_once_with("DEMO-1002")
+
+
+def test_request_cancellation_rejects_non_cancelable_order() -> None:
+    order = OrderResponse(
+        order_number="DEMO-1003",
+        status=OrderStatus.SHIPPED,
+        can_be_canceled=False,
+    )
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
+    order_lookup_service.get_order = AsyncMock(return_value=order)
+    nodes = AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+    )
+    state = AgentState(
+        message="Cancel order DEMO-1003.",
+        language=DocumentLanguage.ENGLISH,
+        decision=AgentDecision(
+            action=AgentAction.REQUEST_CANCELLATION,
+            order_number="DEMO-1003",
+            routing_reason="The customer asks to cancel the order.",
+        ),
+    )
+
+    update = asyncio.run(nodes.request_cancellation(state))
+
+    assert update == {
+        "answer": ('Order DEMO-1003 has status "shipped" and cannot be canceled.'),
+        "sources": (),
+        "order": order,
+        "requires_confirmation": False,
+    }
+    order_lookup_service.get_order.assert_awaited_once_with("DEMO-1003")
+
+
+def test_request_cancellation_asks_for_missing_order_number() -> None:
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    order_lookup_service = Mock(spec=OrderLookupService)
+    order_lookup_service.get_order = AsyncMock()
+    nodes = AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+    )
+    state = AgentState(
+        message="Откажете поръчката ми.",
+        language=DocumentLanguage.BULGARIAN,
+        decision=AgentDecision(
+            action=AgentAction.REQUEST_CANCELLATION,
+            order_number=None,
+            routing_reason="The customer did not provide an order number.",
+        ),
+    )
+
+    update = asyncio.run(nodes.request_cancellation(state))
+
+    assert update == {
+        "answer": ("Моля, посочете номера на поръчката, която искате да отмените."),
+        "sources": (),
+        "requires_confirmation": False,
+    }
+    order_lookup_service.get_order.assert_not_awaited()
