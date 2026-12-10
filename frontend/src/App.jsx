@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 
+import ChatWidget from './components/ChatWidget.jsx'
 import ProductModal from './components/ProductModal.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
 import { translations } from './data/translations.js'
@@ -119,6 +120,8 @@ function StoreApp() {
           {cartMessage}
         </div>
       )}
+
+      <ChatWidget language={language} text={text.chatWidget} />
     </div>
   )
 }
