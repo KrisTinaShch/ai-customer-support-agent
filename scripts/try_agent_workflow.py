@@ -1,5 +1,10 @@
 import asyncio
+from uuid import uuid4
 
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+
+from support_agent.agent.checkpointing import create_checkpoint_serializer
 from support_agent.agent.nodes import AgentNodes
 from support_agent.agent.router import AgentRouter
 from support_agent.agent.state import AgentState
@@ -16,6 +21,9 @@ from support_agent.rag.reranking import (
 )
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.rag.search import QdrantHybridSearch
+from support_agent.services.order_cancellation import (
+    OrderCancellationService,
+)
 from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.rag_answer import RagAnswerService
 
@@ -67,10 +75,18 @@ async def main() -> None:
             order_lookup_service=OrderLookupService(
                 async_session_factory,
             ),
+            order_cancellation_service=OrderCancellationService(
+                async_session_factory,
+            ),
+        )
+
+        checkpointer = InMemorySaver(
+            serde=create_checkpoint_serializer(),
         )
 
         graph = build_agent_graph(
             nodes=nodes,
+            checkpointer=checkpointer,
         )
 
         initial_state = AgentState(
@@ -78,7 +94,44 @@ async def main() -> None:
             language=DocumentLanguage.ENGLISH,
         )
 
-        final_state = await graph.ainvoke(initial_state)
+        config = {
+            "configurable": {
+                "thread_id": str(uuid4()),
+            },
+        }
+
+        paused_state = await graph.ainvoke(
+            initial_state,
+            config=config,
+        )
+
+        interrupts = paused_state.get(
+            "__interrupt__",
+            (),
+        )
+
+        if interrupts:
+            approval_request = interrupts[0].value
+
+            print("\nHuman approval required:\n")
+            print(approval_request["question"])
+
+            user_answer = input("Approve cancellation? [y/N]: ")
+            approved = user_answer.strip().lower() in {
+                "y",
+                "yes",
+            }
+
+            final_state = await graph.ainvoke(
+                Command(
+                    resume={
+                        "approved": approved,
+                    },
+                ),
+                config=config,
+            )
+        else:
+            final_state = paused_state
     finally:
         await chat_client.close()
         qdrant_client.close()

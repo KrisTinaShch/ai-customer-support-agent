@@ -7,8 +7,23 @@ from support_agent.agent.schemas import AgentAction, AgentDecision
 from support_agent.agent.state import AgentState
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderResponse, OrderStatus
+from support_agent.services.order_cancellation import OrderCancellationService
 from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.rag_answer import RagAnswer, RagAnswerService
+
+
+def build_nodes(
+    *,
+    router: AgentRouter,
+    rag_answer_service: RagAnswerService,
+    order_lookup_service: OrderLookupService,
+) -> AgentNodes:
+    return AgentNodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        order_lookup_service=order_lookup_service,
+        order_cancellation_service=Mock(spec=OrderCancellationService),
+    )
 
 
 def test_classify_request_returns_decision_update() -> None:
@@ -21,7 +36,7 @@ def test_classify_request_returns_decision_update() -> None:
     router.decide = AsyncMock(return_value=decision)
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -49,7 +64,7 @@ def test_search_knowledge_returns_rag_answer_update() -> None:
             sources=(),
         )
     )
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -82,7 +97,7 @@ def test_get_order_returns_database_result() -> None:
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
     order_lookup_service.get_order = AsyncMock(return_value=order)
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -113,7 +128,7 @@ def test_get_order_asks_for_missing_order_number() -> None:
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
     order_lookup_service.get_order = AsyncMock()
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -143,7 +158,7 @@ def test_get_order_reports_unknown_order() -> None:
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
     order_lookup_service.get_order = AsyncMock(return_value=None)
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -178,7 +193,7 @@ def test_request_cancellation_requires_confirmation_for_cancelable_order() -> No
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
     order_lookup_service.get_order = AsyncMock(return_value=order)
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -214,7 +229,7 @@ def test_request_cancellation_rejects_non_cancelable_order() -> None:
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
     order_lookup_service.get_order = AsyncMock(return_value=order)
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,
@@ -245,7 +260,7 @@ def test_request_cancellation_asks_for_missing_order_number() -> None:
     rag_answer_service = Mock(spec=RagAnswerService)
     order_lookup_service = Mock(spec=OrderLookupService)
     order_lookup_service.get_order = AsyncMock()
-    nodes = AgentNodes(
+    nodes = build_nodes(
         router=router,
         rag_answer_service=rag_answer_service,
         order_lookup_service=order_lookup_service,

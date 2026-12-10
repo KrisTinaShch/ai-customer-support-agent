@@ -1,3 +1,7 @@
+from typing import Literal
+
+from langgraph.graph import END
+
 from support_agent.agent.schemas import AgentAction
 from support_agent.agent.state import AgentState
 
@@ -17,3 +21,12 @@ def route_agent_action(
         )
 
     return decision.action
+
+
+def route_cancellation_confirmation(
+    state: AgentState,
+) -> Literal["confirm_cancellation", "__end__"]:
+    if state.get("requires_confirmation") is True:
+        return "confirm_cancellation"
+
+    return END

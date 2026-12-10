@@ -17,3 +17,7 @@ class AgentDecision(BaseModel):
         min_length=1,
     )
     routing_reason: str = Field(min_length=1)
+
+
+class CancellationApproval(BaseModel):
+    approved: bool

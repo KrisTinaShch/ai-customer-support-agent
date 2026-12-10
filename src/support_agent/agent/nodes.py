@@ -1,8 +1,16 @@
+from langgraph.types import interrupt
+
 from support_agent.agent.router import AgentRouter
-from support_agent.agent.schemas import AgentDecision
+from support_agent.agent.schemas import (
+    AgentDecision,
+    CancellationApproval,
+)
 from support_agent.agent.state import AgentState
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderStatus
+from support_agent.services.order_cancellation import (
+    OrderCancellationService,
+)
 from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.rag_answer import RagAnswerService
 
@@ -21,10 +29,12 @@ class AgentNodes:
         router: AgentRouter,
         rag_answer_service: RagAnswerService,
         order_lookup_service: OrderLookupService,
+        order_cancellation_service: OrderCancellationService,
     ) -> None:
         self.router = router
         self.rag_answer_service = rag_answer_service
         self.order_lookup_service = order_lookup_service
+        self.order_cancellation_service = order_cancellation_service
 
     async def classify_request(
         self,
@@ -195,4 +205,57 @@ class AgentNodes:
             "sources": (),
             "order": order,
             "requires_confirmation": True,
+        }
+
+    async def confirm_cancellation(
+        self,
+        state: AgentState,
+    ) -> dict[str, object]:
+        order = state["order"]
+        language = state["language"]
+
+        question = (
+            f"Потвърждавате ли отмяната на поръчка {order.order_number}?"
+            if language is DocumentLanguage.BULGARIAN
+            else f"Do you confirm cancellation of order {order.order_number}?"
+        )
+
+        approval = interrupt(
+            {
+                "action": "cancel_order",
+                "order_number": order.order_number,
+                "question": question,
+            },
+            response_schema=CancellationApproval,
+        )
+
+        if not approval.approved:
+            answer = (
+                f"Поръчка {order.order_number} не беше отменена."
+                if language is DocumentLanguage.BULGARIAN
+                else f"Order {order.order_number} was not canceled."
+            )
+
+            return {
+                "answer": answer,
+                "sources": (),
+                "requires_confirmation": False,
+            }
+
+        canceled_order = await self.order_cancellation_service.cancel(
+            order.order_number,
+            confirmed=True,
+        )
+
+        answer = (
+            f"Поръчка {order.order_number} беше отменена успешно."
+            if language is DocumentLanguage.BULGARIAN
+            else f"Order {order.order_number} was canceled successfully."
+        )
+
+        return {
+            "answer": answer,
+            "sources": (),
+            "order": canceled_order,
+            "requires_confirmation": False,
         }

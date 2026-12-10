@@ -1,14 +1,20 @@
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from support_agent.agent.nodes import AgentNodes
-from support_agent.agent.routing import route_agent_action
+from support_agent.agent.routing import (
+    route_agent_action,
+    route_cancellation_confirmation,
+)
 from support_agent.agent.schemas import AgentAction
 from support_agent.agent.state import AgentState
 
 
 def build_agent_graph(
     nodes: AgentNodes,
+    *,
+    checkpointer: BaseCheckpointSaver,
 ) -> CompiledStateGraph:
     workflow = StateGraph(AgentState)
 
@@ -30,6 +36,11 @@ def build_agent_graph(
     workflow.add_node(
         "request_cancellation",
         nodes.request_cancellation,
+    )
+
+    workflow.add_node(
+        "confirm_cancellation",
+        nodes.confirm_cancellation,
     )
 
     workflow.add_edge(
@@ -58,9 +69,20 @@ def build_agent_graph(
         END,
     )
 
-    workflow.add_edge(
+    workflow.add_conditional_edges(
         "request_cancellation",
+        route_cancellation_confirmation,
+        {
+            "confirm_cancellation": "confirm_cancellation",
+            END: END,
+        },
+    )
+
+    workflow.add_edge(
+        "confirm_cancellation",
         END,
     )
 
-    return workflow.compile()
+    return workflow.compile(
+        checkpointer=checkpointer,
+    )
