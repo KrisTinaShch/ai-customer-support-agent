@@ -283,3 +283,25 @@ def test_request_cancellation_asks_for_missing_order_number() -> None:
         "requires_confirmation": False,
     }
     order_lookup_service.get_order.assert_not_awaited()
+
+
+def test_unsupported_returns_scoped_help_message() -> None:
+    nodes = build_nodes(
+        router=Mock(spec=AgentRouter),
+        rag_answer_service=Mock(spec=RagAnswerService),
+        order_lookup_service=Mock(spec=OrderLookupService),
+    )
+    state = AgentState(
+        message="Write a Python web scraper.",
+        language=DocumentLanguage.ENGLISH,
+    )
+
+    update = asyncio.run(nodes.unsupported(state))
+
+    assert update == {
+        "answer": (
+            "I can help with store policies, order status, and order cancellation."
+        ),
+        "sources": (),
+        "requires_confirmation": False,
+    }

@@ -259,3 +259,26 @@ class AgentNodes:
             "order": canceled_order,
             "requires_confirmation": False,
         }
+
+    async def unsupported(
+        self,
+        state: AgentState,
+    ) -> dict[str, object]:
+        language = state["language"]
+
+        answer = (
+            (
+                "Мога да помогна с правилата на магазина, "
+                "статуса на поръчка и отмяна на поръчка."
+            )
+            if language is DocumentLanguage.BULGARIAN
+            else (
+                "I can help with store policies, order status, and order cancellation."
+            )
+        )
+
+        return {
+            "answer": answer,
+            "sources": (),
+            "requires_confirmation": False,
+        }

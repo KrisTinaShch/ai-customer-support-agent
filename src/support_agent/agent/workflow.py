@@ -43,6 +43,11 @@ def build_agent_graph(
         nodes.confirm_cancellation,
     )
 
+    workflow.add_node(
+        "unsupported",
+        nodes.unsupported,
+    )
+
     workflow.add_edge(
         START,
         "classify_request",
@@ -55,7 +60,7 @@ def build_agent_graph(
             AgentAction.SEARCH_KNOWLEDGE: "search_knowledge",
             AgentAction.GET_ORDER: "get_order",
             AgentAction.REQUEST_CANCELLATION: "request_cancellation",
-            AgentAction.UNSUPPORTED: END,
+            AgentAction.UNSUPPORTED: "unsupported",
         },
     )
 
@@ -80,6 +85,11 @@ def build_agent_graph(
 
     workflow.add_edge(
         "confirm_cancellation",
+        END,
+    )
+
+    workflow.add_edge(
+        "unsupported",
         END,
     )
 

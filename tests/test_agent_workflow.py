@@ -148,7 +148,10 @@ def test_agent_graph_routes_every_supported_action(
         )
         order_cancellation_service.cancel.assert_not_awaited()
     else:
-        assert "answer" not in result
+        assert result["answer"] == (
+            "I can help with store policies, order status, and order cancellation."
+        )
+        assert result["requires_confirmation"] is False
         assert "__interrupt__" not in result
         rag_answer_service.answer.assert_not_awaited()
         order_lookup_service.get_order.assert_not_awaited()
