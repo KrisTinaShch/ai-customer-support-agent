@@ -107,7 +107,7 @@
   gap: 10px;
 }
 
-.demo-badge,
+.store-badge,
 .language-toggle,
 .cart-button {
   border: 1px solid var(--color-border);
@@ -120,7 +120,7 @@
   letter-spacing: 0.08em;
 }
 
-.demo-badge {
+.store-badge {
   padding: 9px 12px;
   color: var(--color-primary);
 }
@@ -1316,7 +1316,7 @@
   margin-top: 26px;
 }
 
-.demo-purchase-note {
+.purchase-note {
   margin: 10px 0 0;
   color: var(--color-muted);
   font-size: 0.72rem;
@@ -1460,7 +1460,7 @@ textarea:focus-visible {
   }
 
   .brand small,
-  .demo-badge {
+  .store-badge {
     display: none;
   }
 

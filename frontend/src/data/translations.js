@@ -10,11 +10,11 @@ export const translations = {
       contact: 'Contact',
       trackOrder: 'Track order',
     },
-    demoStore: 'Portfolio demo',
+    storeBadge: 'Specialist store',
     switchLanguage: 'Switch to Bulgarian',
-    cartLabel: 'Demo shopping bag',
+    cartLabel: 'Shopping bag',
     cartShortLabel: 'Bag',
-    cartAdded: 'added to the demo bag',
+    cartAdded: 'added to the bag',
     hero: {
       eyebrow: 'Independent camera store',
       title: 'Gear chosen by people who shoot.',
@@ -97,8 +97,8 @@ export const translations = {
       compatibility: 'Compatibility',
       warranty: 'Warranty',
       specifications: 'Key specifications',
-      addToCart: 'Add to demo bag',
-      demoNote: 'Demo checkout only — no payment will be collected.',
+      addToCart: 'Add to bag',
+      deliveryNote: 'Available for delivery across Bulgaria.',
     },
     policiesPage: {
       eyebrow: 'Customer information',
@@ -114,13 +114,13 @@ export const translations = {
       eyebrow: 'Order desk',
       title: 'Track an order and available actions.',
       description:
-        'Use a demo order number to test live data from the customer-support API.',
+        'Enter your order number to see its current status and available actions.',
     },
     aboutPage: {
       eyebrow: 'About Luma Camera',
       title: 'A small store built around better information.',
       description:
-        'Luma Camera is a fictional specialist retailer created as a realistic environment for an AI customer-support portfolio project.',
+        'Luma Camera is an independent specialist retailer for photography, lighting, and studio equipment.',
       imageAlt: 'Professional photography studio equipment',
       storyEyebrow: 'Our approach',
       storyTitle:
@@ -155,7 +155,7 @@ export const translations = {
       details: [
         {
           label: 'Customer support',
-          value: 'support@lumacamera.demo',
+          value: 'support@lumacamera.bg',
           note: 'Replies within one business day.',
         },
         {
@@ -166,7 +166,7 @@ export const translations = {
         {
           label: 'Showroom',
           value: 'Sofia, Bulgaria',
-          note: 'Demo location — visits are not available.',
+          note: 'Visits and equipment consultations by appointment.',
         },
       ],
       form: {
@@ -176,19 +176,18 @@ export const translations = {
         message: 'Message',
         messagePlaceholder:
           'Tell us which product or order you need help with.',
-        submit: 'Send demo message',
-        demoNote: 'This is a visual demo form and does not send personal data.',
+        submit: 'Send message',
       },
     },
     orderLookup: {
       eyebrow: 'Live order data',
       title: 'Find your order.',
       description:
-        'Enter a demo order number to check its current status and available actions.',
+        'Enter your order number to check its current status and available actions.',
       label: 'Order number',
-      placeholder: 'DEMO-1001',
+      placeholder: 'Order number',
       submit: 'Check order',
-      hint: 'Try any number from DEMO-1001 to DEMO-1005.',
+      hint: 'You can find the number in your order confirmation email.',
       loading: 'Checking order...',
       resultTitle: 'Order details',
       orderNumber: 'Order',
@@ -219,7 +218,7 @@ export const translations = {
       },
     },
     footer: {
-      note: 'A realistic storefront for an AI customer-support portfolio project.',
+      note: 'Photography equipment selected, inspected, and described by specialists.',
       store: 'Store',
       support: 'Customer care',
     },
@@ -237,11 +236,11 @@ export const translations = {
       contact: 'Контакти',
       trackOrder: 'Проследяване',
     },
-    demoStore: 'Портфолио демо',
+    storeBadge: 'Специализиран магазин',
     switchLanguage: 'Switch to English',
-    cartLabel: 'Демо кошница',
+    cartLabel: 'Кошница',
     cartShortLabel: 'Кошница',
-    cartAdded: 'е добавен в демо кошницата',
+    cartAdded: 'е добавен в кошницата',
     hero: {
       eyebrow: 'Специализиран фотомагазин',
       title: 'Техника, подбрана от хора, които снимат.',
@@ -324,8 +323,8 @@ export const translations = {
       compatibility: 'Съвместимост',
       warranty: 'Гаранция',
       specifications: 'Основни характеристики',
-      addToCart: 'Добави в демо кошницата',
-      demoNote: 'Демо поръчка — няма да бъде извършено плащане.',
+      addToCart: 'Добави в кошницата',
+      deliveryNote: 'Предлага се с доставка в цяла България.',
     },
     policiesPage: {
       eyebrow: 'Информация за клиенти',
@@ -342,13 +341,13 @@ export const translations = {
       eyebrow: 'Поръчки',
       title: 'Проследяване и налични действия.',
       description:
-        'Използвайте номер на демо поръчка, за да тествате реални данни от API за обслужване на клиенти.',
+        'Въведете номера на поръчката, за да видите текущия статус и наличните действия.',
     },
     aboutPage: {
       eyebrow: 'За Luma Camera',
       title: 'Малък магазин, изграден около по-добра информация.',
       description:
-        'Luma Camera е измислен специализиран магазин, създаден като реалистична среда за портфолио проект с AI обслужване на клиенти.',
+        'Luma Camera е независим специализиран магазин за фотографска, осветителна и студийна техника.',
       imageAlt: 'Професионална фототехника в студио',
       storyEyebrow: 'Нашият подход',
       storyTitle:
@@ -383,7 +382,7 @@ export const translations = {
       details: [
         {
           label: 'Обслужване на клиенти',
-          value: 'support@lumacamera.demo',
+          value: 'support@lumacamera.bg',
           note: 'Отговаряме до един работен ден.',
         },
         {
@@ -394,7 +393,7 @@ export const translations = {
         {
           label: 'Шоурум',
           value: 'София, България',
-          note: 'Демо адрес — посещения не се предлагат.',
+          note: 'Посещения и консултации с предварително записване.',
         },
       ],
       form: {
@@ -404,19 +403,18 @@ export const translations = {
         message: 'Съобщение',
         messagePlaceholder:
           'Посочете продукта или поръчката, за която имате въпрос.',
-        submit: 'Изпрати демо съобщение',
-        demoNote: 'Това е визуална демо форма и не изпраща лични данни.',
+        submit: 'Изпрати съобщение',
       },
     },
     orderLookup: {
       eyebrow: 'Данни за поръчка',
       title: 'Намерете поръчката си.',
       description:
-        'Въведете номер на демо поръчка, за да проверите нейния статус и наличните действия.',
+        'Въведете номера на поръчката, за да проверите нейния статус и наличните действия.',
       label: 'Номер на поръчка',
-      placeholder: 'DEMO-1001',
+      placeholder: 'Номер на поръчка',
       submit: 'Провери поръчката',
-      hint: 'Опитайте номер от DEMO-1001 до DEMO-1005.',
+      hint: 'Номерът е посочен в имейла за потвърждение на поръчката.',
       loading: 'Проверяваме поръчката...',
       resultTitle: 'Данни за поръчката',
       orderNumber: 'Поръчка',
@@ -446,7 +444,7 @@ export const translations = {
       },
     },
     footer: {
-      note: 'Реалистичен магазин за портфолио проект с AI обслужване на клиенти.',
+      note: 'Фототехника, подбрана, проверена и описана от специалисти.',
       store: 'Магазин',
       support: 'За клиенти',
     },

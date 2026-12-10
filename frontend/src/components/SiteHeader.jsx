@@ -25,7 +25,7 @@ function SiteHeader({ language, text, cartCount, onLanguageChange }) {
         </nav>
 
         <div className="header-actions">
-          <span className="demo-badge">{text.demoStore}</span>
+          <span className="store-badge">{text.storeBadge}</span>
           <button
             className="language-toggle"
             type="button"

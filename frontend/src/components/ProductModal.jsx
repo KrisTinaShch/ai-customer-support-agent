@@ -101,7 +101,7 @@ function ProductModal({ product, language, text, onClose, onAddToCart }) {
           >
             {text.addToCart}
           </button>
-          <p className="demo-purchase-note">{text.demoNote}</p>
+          <p className="purchase-note">{text.deliveryNote}</p>
         </div>
       </article>
     </div>

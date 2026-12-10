@@ -1,6 +1,6 @@
 # Image credits
 
-These images are used in the fictional Luma Store portfolio demo.
+These images are used on the Luma Store website.
 
 The Pexels photos are used under the Pexels License:
 https://www.pexels.com/license/

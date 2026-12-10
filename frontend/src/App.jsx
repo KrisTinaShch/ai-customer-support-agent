@@ -98,7 +98,7 @@ function StoreApp() {
           <Link to="/orders">{text.navigation.trackOrder}</Link>
         </div>
         <div className="footer-meta">
-          <span>{text.demoStore}</span>
+          <span>{text.storeBadge}</span>
           <p>© 2026 Luma Camera</p>
         </div>
       </footer>

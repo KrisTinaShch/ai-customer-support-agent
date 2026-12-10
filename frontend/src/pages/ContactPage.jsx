@@ -49,7 +49,6 @@ function ContactPage({ text }) {
             />
           </div>
           <button type="submit">{text.contactPage.form.submit}</button>
-          <p>{text.contactPage.form.demoNote}</p>
         </form>
       </section>
     </main>
