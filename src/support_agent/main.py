@@ -4,11 +4,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.api.chat import router as chat_router
 from support_agent.api.orders import router as orders_router
 from support_agent.core.config import Settings
 from support_agent.llm.client import OllamaChatClient
+from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.qdrant import create_qdrant_client
 from support_agent.rag.reranking import (

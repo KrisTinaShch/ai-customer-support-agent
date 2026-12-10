@@ -1,7 +1,6 @@
 import asyncio
 from pathlib import Path
 
-from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.core.config import Settings
 from support_agent.evaluation.judge import GenerationJudge
 from support_agent.evaluation.loaders import (
@@ -11,6 +10,7 @@ from support_agent.evaluation.runner import (
     run_generation_evaluation,
 )
 from support_agent.llm.client import OllamaChatClient
+from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.rag.embeddings import EmbeddingService
 from support_agent.rag.qdrant import create_qdrant_client
 from support_agent.rag.reranking import (
