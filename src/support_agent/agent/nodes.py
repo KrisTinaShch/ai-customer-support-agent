@@ -74,7 +74,7 @@ class AgentNodes:
         if order_number is None:
             answer = (
                 "Моля, посочете номера на поръчката."
-                if language is DocumentLanguage.BULGARIAN
+                if language == DocumentLanguage.BULGARIAN
                 else "Please provide the order number."
             )
 
@@ -91,7 +91,7 @@ class AgentNodes:
         if order is None:
             answer = (
                 f"Не беше намерена поръчка с номер {order_number}."
-                if language is DocumentLanguage.BULGARIAN
+                if language == DocumentLanguage.BULGARIAN
                 else f"Order {order_number} was not found."
             )
 
@@ -101,7 +101,7 @@ class AgentNodes:
                 "requires_confirmation": False,
             }
 
-        if language is DocumentLanguage.BULGARIAN:
+        if language == DocumentLanguage.BULGARIAN:
             status_label = BULGARIAN_ORDER_STATUS_LABELS[order.status]
             cancellation_text = (
                 "Поръчката може да бъде отменена."
@@ -141,7 +141,7 @@ class AgentNodes:
         if order_number is None:
             answer = (
                 "Моля, посочете номера на поръчката, която искате да отмените."
-                if language is DocumentLanguage.BULGARIAN
+                if language == DocumentLanguage.BULGARIAN
                 else "Please provide the number of the order you want to cancel."
             )
 
@@ -158,7 +158,7 @@ class AgentNodes:
         if order is None:
             answer = (
                 f"Не беше намерена поръчка с номер {order_number}."
-                if language is DocumentLanguage.BULGARIAN
+                if language == DocumentLanguage.BULGARIAN
                 else f"Order {order_number} was not found."
             )
 
@@ -169,7 +169,7 @@ class AgentNodes:
             }
 
         if not order.can_be_canceled:
-            if language is DocumentLanguage.BULGARIAN:
+            if language == DocumentLanguage.BULGARIAN:
                 status_label = BULGARIAN_ORDER_STATUS_LABELS[order.status]
                 answer = (
                     f"Поръчка {order.order_number} е със статус "
@@ -193,7 +193,7 @@ class AgentNodes:
                 f"Поръчка {order.order_number} може да бъде отменена. "
                 "Потвърждавате ли отмяната?"
             )
-            if language is DocumentLanguage.BULGARIAN
+            if language == DocumentLanguage.BULGARIAN
             else (
                 f"Order {order.order_number} can be canceled. "
                 "Do you confirm the cancellation?"
@@ -216,7 +216,7 @@ class AgentNodes:
 
         question = (
             f"Потвърждавате ли отмяната на поръчка {order.order_number}?"
-            if language is DocumentLanguage.BULGARIAN
+            if language == DocumentLanguage.BULGARIAN
             else f"Do you confirm cancellation of order {order.order_number}?"
         )
 
@@ -232,7 +232,7 @@ class AgentNodes:
         if not approval.approved:
             answer = (
                 f"Поръчка {order.order_number} не беше отменена."
-                if language is DocumentLanguage.BULGARIAN
+                if language == DocumentLanguage.BULGARIAN
                 else f"Order {order.order_number} was not canceled."
             )
 
@@ -249,7 +249,7 @@ class AgentNodes:
 
         answer = (
             f"Поръчка {order.order_number} беше отменена успешно."
-            if language is DocumentLanguage.BULGARIAN
+            if language == DocumentLanguage.BULGARIAN
             else f"Order {order.order_number} was canceled successfully."
         )
 
@@ -271,7 +271,7 @@ class AgentNodes:
                 "Мога да помогна с правилата на магазина, "
                 "статуса на поръчка и отмяна на поръчка."
             )
-            if language is DocumentLanguage.BULGARIAN
+            if language == DocumentLanguage.BULGARIAN
             else (
                 "I can help with store policies, order status, and order cancellation."
             )

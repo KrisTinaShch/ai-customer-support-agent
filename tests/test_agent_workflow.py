@@ -1,4 +1,5 @@
 import asyncio
+from typing import cast
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -188,6 +189,47 @@ def test_agent_graph_cancels_order_after_approval() -> None:
 
     assert result["answer"] == "Order DEMO-1001 was canceled successfully."
     assert result["order"].status is OrderStatus.CANCELED
+    assert result["requires_confirmation"] is False
+    order_cancellation_service.cancel.assert_awaited_once_with(
+        "DEMO-1001",
+        confirmed=True,
+    )
+
+
+def test_agent_graph_keeps_bulgarian_after_checkpoint_resume() -> None:
+    decision = AgentDecision(
+        action=AgentAction.REQUEST_CANCELLATION,
+        order_number="DEMO-1001",
+        routing_reason="The customer asks to cancel the order.",
+    )
+    graph, _, _, _, order_cancellation_service = build_test_graph(decision)
+    config = {
+        "configurable": {
+            "thread_id": "approve-cancellation-bg",
+        }
+    }
+
+    async def run_workflow() -> dict[str, object]:
+        initial_result = await graph.ainvoke(
+            AgentState(
+                message="Откажете поръчка DEMO-1001.",
+                language=cast(DocumentLanguage, "bg"),
+            ),
+            config=config,
+        )
+
+        assert initial_result["answer"] == (
+            "Поръчка DEMO-1001 може да бъде отменена. Потвърждавате ли отмяната?"
+        )
+
+        return await graph.ainvoke(
+            Command(resume={"approved": True}),
+            config=config,
+        )
+
+    result = asyncio.run(run_workflow())
+
+    assert result["answer"] == "Поръчка DEMO-1001 беше отменена успешно."
     assert result["requires_confirmation"] is False
     order_cancellation_service.cancel.assert_awaited_once_with(
         "DEMO-1001",
