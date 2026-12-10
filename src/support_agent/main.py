@@ -3,10 +3,17 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
 
+from support_agent.agent.checkpointing import create_checkpoint_serializer
+from support_agent.agent.nodes import AgentNodes
+from support_agent.agent.router import AgentRouter
+from support_agent.agent.workflow import build_agent_graph
+from support_agent.api.agent import router as agent_api_router
 from support_agent.api.chat import router as chat_router
 from support_agent.api.orders import router as orders_router
 from support_agent.core.config import Settings
+from support_agent.db.session import async_session_factory
 from support_agent.llm.client import OllamaChatClient
 from support_agent.llm.fact_extraction import FactExtractor
 from support_agent.rag.embeddings import EmbeddingService
@@ -16,6 +23,9 @@ from support_agent.rag.reranking import (
     RerankingSearch,
 )
 from support_agent.rag.search import QdrantHybridSearch
+from support_agent.services.agent import AgentService
+from support_agent.services.order_cancellation import OrderCancellationService
+from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.rag_answer import RagAnswerService
 
 
@@ -51,11 +61,39 @@ async def lifespan(
             candidate_limit=5,
         )
 
-        app.state.rag_answer_service = RagAnswerService(
+        rag_answer_service = RagAnswerService(
             search_engine=search_engine,
             fact_extractor=fact_extractor,
             answer_generator=chat_client,
             result_limit=3,
+        )
+
+        app.state.rag_answer_service = rag_answer_service
+
+        agent_nodes = AgentNodes(
+            router=AgentRouter(
+                generator=chat_client,
+            ),
+            rag_answer_service=rag_answer_service,
+            order_lookup_service=OrderLookupService(
+                async_session_factory,
+            ),
+            order_cancellation_service=OrderCancellationService(
+                async_session_factory,
+            ),
+        )
+
+        checkpointer = InMemorySaver(
+            serde=create_checkpoint_serializer(),
+        )
+
+        agent_graph = build_agent_graph(
+            nodes=agent_nodes,
+            checkpointer=checkpointer,
+        )
+
+        app.state.agent_service = AgentService(
+            graph=agent_graph,
         )
 
         yield
@@ -84,6 +122,7 @@ app.add_middleware(
 
 app.include_router(orders_router)
 app.include_router(chat_router)
+app.include_router(agent_api_router)
 
 
 @app.get("/health")
