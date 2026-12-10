@@ -4,8 +4,8 @@ source_id: shipping-policy
 language: en
 category: policy
 title: Shipping and delivery
-version: 1.0
-updated_at: 2026-11-27
+version: 1.1
+updated_at: 2026-12-10
 ---
 
 # Shipping and delivery
@@ -16,7 +16,7 @@ Orders placed before 14:00 on a business day are normally prepared on the same d
 
 Orders placed after 14:00, during weekends, or on public holidays are prepared on the next business day.
 
-Processing may take longer during sales or periods of unusually high demand.
+Photography equipment is packed carefully, and processing may take longer during promotions or periods of unusually high demand.
 
 ## Delivery methods and estimates
 

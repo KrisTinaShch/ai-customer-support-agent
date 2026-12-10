@@ -4,8 +4,8 @@ source_id: warranty-policy
 language: en
 category: policy
 title: Warranty and repairs
-version: 1.0
-updated_at: 2026-11-27
+version: 1.1
+updated_at: 2026-12-10
 ---
 
 # Warranty and repairs
@@ -13,6 +13,8 @@ updated_at: 2026-11-27
 ## Warranty coverage
 
 Most new hardware products include a 24-month warranty unless a different period is shown on the product page.
+
+Pre-owned products normally include a 6-month store warranty unless a different period is shown in the product details.
 
 The warranty period starts on the delivery date. The order number or another proof of purchase is required.
 

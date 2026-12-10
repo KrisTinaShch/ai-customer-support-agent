@@ -13,7 +13,8 @@ questions:
     language: bg
     query: Получих грешен продукт. Какво трябва да направя и каква информация трябва да изпратя на поддръжката?
     relevant_chunk_ids:
-      - returns-policy-bg:2
+      - damaged-orders-policy-bg:0
+      - damaged-orders-policy-bg:1
     reference_answer: >
       Свържете се с отдела за обслужване на клиенти до 48 часа след доставката
       и предоставете номера на поръчката, описание на проблема и ясни снимки

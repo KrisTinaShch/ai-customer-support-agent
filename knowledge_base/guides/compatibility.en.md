@@ -3,59 +3,61 @@ document_id: accessory-compatibility-en
 source_id: accessory-compatibility
 language: en
 category: compatibility
-title: Photography accessory compatibility
-version: 1.0
-updated_at: 2026-11-28
+title: Photography equipment compatibility
+version: 1.1
+updated_at: 2026-12-10
 ---
 
-# Photography accessory compatibility
+# Photography equipment compatibility
 
 ## How to verify compatibility
 
-Check the connector, mounting standard, supported format, dimensions, and maximum load before purchasing an accessory.
+Check the exact product model, connector, lens mount, supported format, dimensions, voltage, and maximum load before ordering.
 
-A similar product name does not guarantee compatibility.
+A similar product name does not guarantee compatibility. When a camera or device manual specifies different requirements, follow the manufacturer's manual.
 
-When a camera or device manual specifies different requirements, follow the manufacturer’s manual.
+## Luma Pro LED Light Kit
 
-## Luma Pro Studio Light Kit
+The kit contains two 100 W LED panels with an adjustable color temperature of 3200–5600 K and a CRI rating of 96+.
 
-The LED panels work independently and do not require a data connection to a camera.
-
-The included light stands use a standard 5/8-inch lighting spigot.
-
-The lights require AC power and support 100–240 V input. They do not support battery operation or DMX control.
+The included stands extend to 220 cm. The lights require 100–240 V AC power and do not support batteries or DMX control.
 
 ## Seamless Background Set
 
-The included support system adjusts from 160 to 300 cm in width and from 90 to 260 cm in height.
+The set contains white, grey, and black 3 × 6 m polyester backgrounds, two stands, a crossbar, six clamps, and two carrying bags.
 
-It supports background rolls or fabric backgrounds up to 272 cm wide and 5 kg in weight.
+The support fits backgrounds up to 3 m wide. Its maximum recommended load is 8 kg.
 
-Wider or heavier backgrounds require a separate heavy-duty support system.
+## Carbon Travel Tripod C42
 
-## Carbon Travel Tripod
+The tripod uses a standard 1/4-inch camera screw and an Arca-Swiss compatible quick-release plate.
 
-The tripod uses a standard 1/4"-20 camera screw and an Arca-Swiss compatible quick-release plate.
-
-It supports equipment with a total weight of up to 8 kg.
+Its maximum height is 162 cm, folded length is 43 cm, load capacity is 12 kg, and weight is 1.35 kg.
 
 A separate adapter is required for smartphones or devices without a standard tripod socket.
 
-## 5-in-1 Collapsible Reflector
+## 5-in-1 Reflector 110 cm
 
-The reflector does not connect electronically to a camera or light.
+The reflector can be held by hand or mounted on a reflector arm designed for a 110 cm reflector.
 
-It can be held by hand or mounted in a reflector holder designed for an 80 cm reflector.
+Its five surfaces are gold, silver, white, black, and translucent. It folds to 40 cm and weighs 720 g.
 
-The five surfaces are white, silver, gold, black, and translucent.
+## Pro SDXC 128 GB UHS-II Memory Card
 
-## 128 GB UHS-I Memory Card
+The card is a full-size 128 GB SDXC card rated UHS-II and V60, with a read speed of up to 280 MB/s.
 
-The card is a full-size SDXC card rated UHS-I U3 and V30.
+It works in SDXC-compatible devices. Full UHS-II speed requires a UHS-II compatible camera or reader. Always check the camera manual for supported formats, capacities, and video requirements.
 
-The camera must support SDXC cards with a capacity of 128 GB.
+## Luma cameras and lenses
 
-The card does not fit microSD, CFexpress, or XQD slots. A UHS-II SD slot can normally use the card at UHS-I speed.
+The Luma M4 camera uses the Luma X lens mount and accepts UHS-I and UHS-II SD cards.
 
-Always check the camera manual for supported card formats, capacities, and video recording requirements.
+The Luma 85mm f/1.8 Portrait lens uses the native Luma X mount and works on Luma M-series cameras without an adapter.
+
+The Luma 24–70mm f/2.8 Pro Zoom uses the full-frame Luma X mount. It also works on APS-C Luma M cameras with a cropped field of view.
+
+## Luma S60 TTL Speedlight
+
+The Luma S60 version sold by the store supports TTL and high-speed sync on compatible Luma X cameras.
+
+Other cameras may use only manual center-pin mode. TTL, radio control, and high-speed sync are not guaranteed on another camera system.

@@ -11,7 +11,7 @@ questions:
     language: bg
     query: Получих грешен продукт. Каква информация трябва да изпратя на поддръжката?
     relevant_chunk_ids:
-      - "returns-policy-bg:2"
+      - "damaged-orders-policy-bg:1"
 
   - question_id: en-shipping-address
     language: en

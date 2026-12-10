@@ -4,8 +4,8 @@ source_id: returns-policy
 language: en
 category: policy
 title: Returns and refunds
-version: 1.0
-updated_at: 2026-11-25
+version: 1.1
+updated_at: 2026-12-10
 ---
 
 # Returns and refunds
@@ -23,6 +23,8 @@ Products with visible signs of use or missing accessories may not qualify for a 
 Opened memory cards and other opened storage media cannot be returned unless they are defective.
 
 Digital products, gift cards, and custom-made items are not returnable.
+
+Products damaged through misuse after delivery are not returnable.
 
 ## Damaged or incorrect products
 
