@@ -10,10 +10,13 @@
   --color-surface-elevated: #191a20;
   --color-text: #f7f7f4;
   --color-muted: #a4a5aa;
+  --color-muted-light: #d3d3d0;
   --color-primary: #f5c518;
   --color-primary-dark: #d7aa08;
   --color-accent: #f5c518;
   --color-border: rgba(255, 255, 255, 0.14);
+  --color-border-strong: rgba(255, 255, 255, 0.26);
+  --shadow-card: 0 24px 70px rgba(0, 0, 0, 0.28);
 }
 
 * {
@@ -33,8 +36,31 @@ body {
 
 body,
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -49,4 +75,18 @@ a {
 
 #root {
   min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--color-background);
+  border-radius: 999px;
+  background: #414247;
 }

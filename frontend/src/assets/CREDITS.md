@@ -2,7 +2,7 @@
 
 These images are used in the fictional Luma Store portfolio demo.
 
-All photos were downloaded from Pexels under the Pexels License:
+The Pexels photos are used under the Pexels License:
 https://www.pexels.com/license/
 
 - light-kit.jpg — Jakhongir Eshnazarov
@@ -15,3 +15,15 @@ https://www.pexels.com/license/
   https://www.pexels.com/photo/round-reflector-for-photo-session-in-studio-6044657/
 - memory-card.jpg — Ryan Peck
   https://www.pexels.com/photo/black-card-reader-on-the-table-10345286/
+- speedlight.jpg — Christopher Welsch Leveroni
+  https://www.pexels.com/photo/nikon-speedlight-sb-700-flash-unit-close-up-32285991/
+
+The Unsplash photos are used under the Unsplash License:
+https://unsplash.com/license
+
+- mirrorless-camera.jpg — James Jeremy Beckers
+  https://unsplash.com/photos/a-camera-with-a-lens-attached-to-it-1uYBc6drxe0
+- prime-lens.jpg — Markus Spiske
+  https://unsplash.com/photos/black-camera-lens-EfhOW3cYqD8
+- zoom-lens.jpg — Adrian Regeci
+  https://unsplash.com/photos/a-camera-lens-on-a-black-background-pnyQR_78cFg
