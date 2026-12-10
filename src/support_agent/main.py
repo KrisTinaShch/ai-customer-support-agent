@@ -3,9 +3,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-from support_agent.agent.checkpointing import create_checkpoint_serializer
+from support_agent.agent.checkpointing import (
+    create_checkpoint_connection_info,
+    create_checkpoint_serializer,
+)
 from support_agent.agent.nodes import AgentNodes
 from support_agent.agent.router import AgentRouter
 from support_agent.agent.workflow import build_agent_graph
@@ -83,20 +86,22 @@ async def lifespan(
             ),
         )
 
-        checkpointer = InMemorySaver(
+        async with AsyncPostgresSaver.from_conn_string(
+            create_checkpoint_connection_info(settings),
             serde=create_checkpoint_serializer(),
-        )
+        ) as checkpointer:
+            await checkpointer.setup()
 
-        agent_graph = build_agent_graph(
-            nodes=agent_nodes,
-            checkpointer=checkpointer,
-        )
+            agent_graph = build_agent_graph(
+                nodes=agent_nodes,
+                checkpointer=checkpointer,
+            )
 
-        app.state.agent_service = AgentService(
-            graph=agent_graph,
-        )
+            app.state.agent_service = AgentService(
+                graph=agent_graph,
+            )
 
-        yield
+            yield
     finally:
         await chat_client.close()
         qdrant_client.close()
