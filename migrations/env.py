@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from support_agent.db.base import Base
 from support_agent.db.session import database_url
 from support_agent.models.order import Order  # noqa: F401
+from support_agent.models.product import Product, ProductTranslation  # noqa: F401
 
 config = context.config
 config.set_main_option(
@@ -20,6 +21,27 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+
+LANGGRAPH_CHECKPOINT_TABLES = {
+    "checkpoint_blobs",
+    "checkpoint_migrations",
+    "checkpoint_writes",
+    "checkpoints",
+}
+
+
+def include_object(
+    object_: object,
+    name: str | None,
+    type_: str,
+    reflected: bool,
+    compare_to: object | None,
+) -> bool:
+    """Keep LangGraph-managed tables outside Alembic autogeneration."""
+    del object_, compare_to
+
+    return not (type_ == "table" and reflected and name in LANGGRAPH_CHECKPOINT_TABLES)
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -45,6 +67,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -52,7 +75,11 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        include_object=include_object,
+    )
 
     with context.begin_transaction():
         context.run_migrations()
