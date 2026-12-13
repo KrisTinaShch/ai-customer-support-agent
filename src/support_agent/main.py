@@ -15,6 +15,7 @@ from support_agent.agent.workflow import build_agent_graph
 from support_agent.api.agent import router as agent_api_router
 from support_agent.api.chat import router as chat_router
 from support_agent.api.orders import router as orders_router
+from support_agent.api.products import router as products_router
 from support_agent.core.config import Settings
 from support_agent.db.session import async_session_factory
 from support_agent.llm.client import OllamaChatClient
@@ -126,6 +127,7 @@ app.add_middleware(
 )
 
 app.include_router(orders_router)
+app.include_router(products_router)
 app.include_router(chat_router)
 app.include_router(agent_api_router)
 
