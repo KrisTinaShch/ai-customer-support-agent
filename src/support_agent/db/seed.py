@@ -3,7 +3,8 @@ from decimal import Decimal
 
 from sqlalchemy import select
 
-from support_agent.db.session import async_session_factory
+from support_agent.db.product_seed import seed_products
+from support_agent.db.session import async_session_factory, engine
 from support_agent.models.order import Order
 from support_agent.schemas.order import OrderStatus
 
@@ -67,5 +68,18 @@ async def seed_orders() -> None:
         print(f"Added {len(new_orders)} demo orders.")
 
 
+async def seed_demo_data() -> None:
+    try:
+        await seed_orders()
+
+        added_count, updated_count = await seed_products()
+        print(
+            "Product catalog synchronized: "
+            f"{added_count} added, {updated_count} updated."
+        )
+    finally:
+        await engine.dispose()
+
+
 if __name__ == "__main__":
-    asyncio.run(seed_orders())
+    asyncio.run(seed_demo_data())

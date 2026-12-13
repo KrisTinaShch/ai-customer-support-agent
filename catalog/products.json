@@ -1,0 +1,702 @@
+[
+  {
+    "slug": "luma-m4-mirrorless-camera",
+    "sku": "CAM-LM4-001",
+    "brand": "Luma",
+    "category": "cameras",
+    "price": "1199.00",
+    "currency": "EUR",
+    "stock_quantity": 3,
+    "image_key": "mirrorless-camera",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Luma M4 Mirrorless Camera",
+        "description": "A compact 24 MP camera for travel, portraits, and everyday assignments.",
+        "badge": "New",
+        "condition": "New",
+        "condition_details": "Factory-sealed body. The package was opened only for a visual inventory check.",
+        "included": "Camera body, battery, USB-C cable, strap, body cap, and user guide.",
+        "compatibility": "Uses the Luma X lens mount and accepts UHS-I and UHS-II SD cards.",
+        "warranty": "24-month store warranty.",
+        "specs": [
+          {
+            "label": "Sensor",
+            "value": "24 MP APS-C CMOS"
+          },
+          {
+            "label": "Video",
+            "value": "4K up to 30 fps"
+          },
+          {
+            "label": "Stabilization",
+            "value": "5-axis in-body"
+          },
+          {
+            "label": "Weight",
+            "value": "410 g with battery"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Безогледален фотоапарат Luma M4",
+        "description": "Компактен 24 MP фотоапарат за пътуване, портрети и ежедневна работа.",
+        "badge": "Нов",
+        "condition": "Нов",
+        "condition_details": "Фабрично запечатан корпус. Опаковката е отворена само за визуална проверка на комплекта.",
+        "included": "Тяло, батерия, USB-C кабел, ремък, капачка за тялото и ръководство.",
+        "compatibility": "Използва байонет Luma X и поддържа SD карти UHS-I и UHS-II.",
+        "warranty": "24 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Сензор",
+            "value": "24 MP APS-C CMOS"
+          },
+          {
+            "label": "Видео",
+            "value": "4K до 30 fps"
+          },
+          {
+            "label": "Стабилизация",
+            "value": "5-осева в тялото"
+          },
+          {
+            "label": "Тегло",
+            "value": "410 g с батерия"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "luma-m4-pre-owned",
+    "sku": "CAM-LM4-U02",
+    "brand": "Luma",
+    "category": "cameras",
+    "price": "829.00",
+    "currency": "EUR",
+    "stock_quantity": 1,
+    "image_key": "mirrorless-camera",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Luma M4 Camera — Pre-owned",
+        "description": "A tested pre-owned body with 18,420 shutter actuations and light cosmetic wear.",
+        "badge": "Pre-owned",
+        "condition": "Excellent",
+        "condition_details": "Minor marks on the base plate. Sensor, controls, card slots, and ports passed inspection.",
+        "included": "Camera body, original battery, third-party charger, strap, and body cap. No retail box.",
+        "compatibility": "Uses the Luma X lens mount and accepts UHS-I and UHS-II SD cards.",
+        "warranty": "6-month store warranty.",
+        "specs": [
+          {
+            "label": "Shutter count",
+            "value": "18,420"
+          },
+          {
+            "label": "Sensor",
+            "value": "24 MP APS-C CMOS"
+          },
+          {
+            "label": "Video",
+            "value": "4K up to 30 fps"
+          },
+          {
+            "label": "Condition grade",
+            "value": "Excellent / A-"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Фотоапарат Luma M4 — употребяван",
+        "description": "Проверено употребявано тяло с 18 420 кадъра и леки козметични следи.",
+        "badge": "Употребяван",
+        "condition": "Отлично",
+        "condition_details": "Леки следи по долната плоча. Сензорът, бутоните, слотовете и портовете са проверени.",
+        "included": "Тяло, оригинална батерия, зарядно от друг производител, ремък и капачка. Без оригинална кутия.",
+        "compatibility": "Използва байонет Luma X и поддържа SD карти UHS-I и UHS-II.",
+        "warranty": "6 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Брой кадри",
+            "value": "18 420"
+          },
+          {
+            "label": "Сензор",
+            "value": "24 MP APS-C CMOS"
+          },
+          {
+            "label": "Видео",
+            "value": "4K до 30 fps"
+          },
+          {
+            "label": "Оценка на състоянието",
+            "value": "Отлично / A-"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "luma-85-portrait-lens",
+    "sku": "LEN-L85-018",
+    "brand": "Luma",
+    "category": "lenses",
+    "price": "479.00",
+    "currency": "EUR",
+    "stock_quantity": 5,
+    "image_key": "prime-lens",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Luma 85mm f/1.8 Portrait",
+        "description": "A bright portrait prime with quiet autofocus and soft background separation.",
+        "badge": "Portrait pick",
+        "condition": "New",
+        "condition_details": "New retail unit with clean optics and full manufacturer packaging.",
+        "included": "Lens, front and rear caps, lens hood, soft pouch, and documentation.",
+        "compatibility": "Native Luma X mount. Works on Luma M-series cameras without an adapter.",
+        "warranty": "24-month store warranty.",
+        "specs": [
+          {
+            "label": "Focal length",
+            "value": "85 mm"
+          },
+          {
+            "label": "Maximum aperture",
+            "value": "f/1.8"
+          },
+          {
+            "label": "Filter thread",
+            "value": "67 mm"
+          },
+          {
+            "label": "Minimum focus",
+            "value": "0.8 m"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Портретен обектив Luma 85mm f/1.8",
+        "description": "Светлосилен портретен обектив с тих автофокус и меко отделяне на фона.",
+        "badge": "За портрети",
+        "condition": "Нов",
+        "condition_details": "Нов продукт с чиста оптика и пълна фабрична опаковка.",
+        "included": "Обектив, предна и задна капачка, сенник, мек калъф и документация.",
+        "compatibility": "Байонет Luma X. Работи с фотоапарати Luma M без адаптер.",
+        "warranty": "24 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Фокусно разстояние",
+            "value": "85 mm"
+          },
+          {
+            "label": "Максимална бленда",
+            "value": "f/1.8"
+          },
+          {
+            "label": "Филтър",
+            "value": "67 mm"
+          },
+          {
+            "label": "Минимален фокус",
+            "value": "0.8 m"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "luma-24-70-pro-zoom",
+    "sku": "LEN-L2470-028",
+    "brand": "Luma",
+    "category": "lenses",
+    "price": "1390.00",
+    "currency": "EUR",
+    "stock_quantity": 2,
+    "image_key": "zoom-lens",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Luma 24–70mm f/2.8 Pro Zoom",
+        "description": "A constant-aperture zoom for events, editorial work, and studio sessions.",
+        "badge": "Pro series",
+        "condition": "New",
+        "condition_details": "New retail unit. Focus and zoom rings were checked before dispatch.",
+        "included": "Lens, caps, petal hood, padded case, tripod collar, and documentation.",
+        "compatibility": "Native Luma X full-frame mount. Also works on APS-C Luma M cameras with a cropped field of view.",
+        "warranty": "24-month store warranty.",
+        "specs": [
+          {
+            "label": "Focal range",
+            "value": "24–70 mm"
+          },
+          {
+            "label": "Maximum aperture",
+            "value": "f/2.8"
+          },
+          {
+            "label": "Filter thread",
+            "value": "82 mm"
+          },
+          {
+            "label": "Weather sealing",
+            "value": "Yes"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Обектив Luma 24–70mm f/2.8 Pro",
+        "description": "Зуум с постоянна бленда за събития, редакционна работа и студийни сесии.",
+        "badge": "Pro серия",
+        "condition": "Нов",
+        "condition_details": "Нов продукт. Пръстените за фокус и зуум се проверяват преди изпращане.",
+        "included": "Обектив, капачки, сенник, подплатен калъф, стативна скоба и документация.",
+        "compatibility": "Пълноформатен байонет Luma X. Работи и с APS-C фотоапарати Luma M с кроп фактор.",
+        "warranty": "24 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Фокусен диапазон",
+            "value": "24–70 mm"
+          },
+          {
+            "label": "Максимална бленда",
+            "value": "f/2.8"
+          },
+          {
+            "label": "Филтър",
+            "value": "82 mm"
+          },
+          {
+            "label": "Защита от атмосферни условия",
+            "value": "Да"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "luma-pro-light-kit",
+    "sku": "LGT-LP2-100",
+    "brand": "Luma",
+    "category": "lighting",
+    "price": "1599.00",
+    "currency": "EUR",
+    "stock_quantity": 2,
+    "image_key": "light-kit",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Luma Pro LED Light Kit",
+        "description": "Two adjustable LED panels with stands and removable soft diffusers.",
+        "badge": "Studio kit",
+        "condition": "New",
+        "condition_details": "New complete kit. Both fixtures are burn-in tested for 30 minutes before dispatch.",
+        "included": "Two LED panels, two stands, diffusers, power adapters, cables, and carrying cases.",
+        "compatibility": "100–240 V AC input. The fixtures do not support batteries or DMX control.",
+        "warranty": "24-month store warranty.",
+        "specs": [
+          {
+            "label": "Output",
+            "value": "2 × 100 W"
+          },
+          {
+            "label": "Color temperature",
+            "value": "3200–5600 K"
+          },
+          {
+            "label": "CRI",
+            "value": "96+"
+          },
+          {
+            "label": "Stand height",
+            "value": "Up to 220 cm"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "LED комплект Luma Pro",
+        "description": "Два регулируеми LED панела със стойки и подвижни меки дифузори.",
+        "badge": "Студиен комплект",
+        "condition": "Нов",
+        "condition_details": "Нов пълен комплект. Двата панела се тестват 30 минути преди изпращане.",
+        "included": "Два LED панела, две стойки, дифузори, адаптери, кабели и транспортни чанти.",
+        "compatibility": "Захранване 100–240 V AC. Панелите не поддържат батерии или DMX управление.",
+        "warranty": "24 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Мощност",
+            "value": "2 × 100 W"
+          },
+          {
+            "label": "Цветна температура",
+            "value": "3200–5600 K"
+          },
+          {
+            "label": "CRI",
+            "value": "96+"
+          },
+          {
+            "label": "Височина на стойките",
+            "value": "До 220 cm"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "luma-ttl-speedlight",
+    "sku": "LGT-S60-X01",
+    "brand": "Luma",
+    "category": "lighting",
+    "price": "249.00",
+    "currency": "EUR",
+    "stock_quantity": 7,
+    "image_key": "speedlight",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Luma S60 TTL Speedlight",
+        "description": "A portable TTL flash with radio control, tilt, swivel, and high-speed sync.",
+        "badge": "New",
+        "condition": "New",
+        "condition_details": "New unit. Flash output, hot shoe contacts, and radio trigger are tested before dispatch.",
+        "included": "Flash, mini stand, protective pouch, diffuser cap, and user guide. Batteries are not included.",
+        "compatibility": "This version supports Luma X TTL cameras. Other cameras can use manual center-pin mode only.",
+        "warranty": "24-month store warranty.",
+        "specs": [
+          {
+            "label": "Guide number",
+            "value": "GN 60"
+          },
+          {
+            "label": "Zoom",
+            "value": "20–200 mm"
+          },
+          {
+            "label": "Sync",
+            "value": "Up to 1/8000 s"
+          },
+          {
+            "label": "Power",
+            "value": "4 × AA"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Светкавица Luma S60 TTL",
+        "description": "Преносима TTL светкавица с радио управление, въртене и високоскоростен синхрон.",
+        "badge": "Нов",
+        "condition": "Нов",
+        "condition_details": "Нов продукт. Мощността, контактите и радио синхронът се тестват преди изпращане.",
+        "included": "Светкавица, мини стойка, калъф, дифузна капачка и ръководство. Батерии не са включени.",
+        "compatibility": "Тази версия поддържа TTL за Luma X. Други фотоапарати могат да използват само ръчен режим.",
+        "warranty": "24 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Водещо число",
+            "value": "GN 60"
+          },
+          {
+            "label": "Зуум",
+            "value": "20–200 mm"
+          },
+          {
+            "label": "Синхрон",
+            "value": "До 1/8000 s"
+          },
+          {
+            "label": "Захранване",
+            "value": "4 × AA"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "seamless-background-set",
+    "sku": "STU-BG3-220",
+    "brand": "Luma",
+    "category": "accessories",
+    "price": "249.00",
+    "currency": "EUR",
+    "stock_quantity": 4,
+    "image_key": "background-set",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Seamless Background Set",
+        "description": "Three washable backgrounds in neutral colors with a portable support system.",
+        "badge": "Bestseller",
+        "condition": "New",
+        "condition_details": "New set packed in two carrying bags.",
+        "included": "White, grey, and black backgrounds, two stands, crossbar, six clamps, and two bags.",
+        "compatibility": "The support fits backgrounds up to 3 m wide. Maximum recommended load is 8 kg.",
+        "warranty": "24-month warranty on the support system.",
+        "specs": [
+          {
+            "label": "Background size",
+            "value": "3 × 6 m"
+          },
+          {
+            "label": "Stand height",
+            "value": "Up to 260 cm"
+          },
+          {
+            "label": "Crossbar width",
+            "value": "Up to 300 cm"
+          },
+          {
+            "label": "Material",
+            "value": "Polyester"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Комплект безшевни фонове",
+        "description": "Три перящи се фона в неутрални цветове с преносима система за окачване.",
+        "badge": "Бестселър",
+        "condition": "Нов",
+        "condition_details": "Нов комплект, опакован в две транспортни чанти.",
+        "included": "Бял, сив и черен фон, две стойки, напречна греда, шест щипки и две чанти.",
+        "compatibility": "Системата е за фонове до 3 m ширина. Препоръчително максимално натоварване: 8 kg.",
+        "warranty": "24 месеца гаранция за носещата система.",
+        "specs": [
+          {
+            "label": "Размер на фоновете",
+            "value": "3 × 6 m"
+          },
+          {
+            "label": "Височина",
+            "value": "До 260 cm"
+          },
+          {
+            "label": "Ширина",
+            "value": "До 300 cm"
+          },
+          {
+            "label": "Материал",
+            "value": "Полиестер"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "carbon-travel-tripod",
+    "sku": "ACC-TRI-C42",
+    "brand": "Luma",
+    "category": "accessories",
+    "price": "310.00",
+    "currency": "EUR",
+    "stock_quantity": 6,
+    "image_key": "tripod",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Carbon Travel Tripod C42",
+        "description": "A compact carbon tripod with an Arca-compatible ball head for travel and location work.",
+        "badge": "Travel pick",
+        "condition": "New",
+        "condition_details": "New unit with tested leg locks and head movement.",
+        "included": "Tripod, ball head, Arca plate, short center column, hex keys, and padded bag.",
+        "compatibility": "Standard 1/4-inch camera screw and Arca-Swiss compatible quick-release plate.",
+        "warranty": "24-month store warranty.",
+        "specs": [
+          {
+            "label": "Maximum height",
+            "value": "162 cm"
+          },
+          {
+            "label": "Folded length",
+            "value": "43 cm"
+          },
+          {
+            "label": "Load capacity",
+            "value": "12 kg"
+          },
+          {
+            "label": "Weight",
+            "value": "1.35 kg"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Карбонов статив C42",
+        "description": "Компактен карбонов статив с Arca-съвместима глава за пътуване и снимки на терен.",
+        "badge": "За пътуване",
+        "condition": "Нов",
+        "condition_details": "Нов продукт с проверени заключващи механизми и движение на главата.",
+        "included": "Статив, сферична глава, Arca плочка, къса централна колона, ключове и подплатен калъф.",
+        "compatibility": "Стандартен 1/4-инчов винт и Arca-Swiss съвместима бързосменяема плочка.",
+        "warranty": "24 месеца гаранция от магазина.",
+        "specs": [
+          {
+            "label": "Максимална височина",
+            "value": "162 cm"
+          },
+          {
+            "label": "Сгънат размер",
+            "value": "43 cm"
+          },
+          {
+            "label": "Товароносимост",
+            "value": "12 kg"
+          },
+          {
+            "label": "Тегло",
+            "value": "1.35 kg"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "collapsible-reflector",
+    "sku": "ACC-REF-110",
+    "brand": "Luma",
+    "category": "accessories",
+    "price": "79.50",
+    "currency": "EUR",
+    "stock_quantity": 12,
+    "image_key": "reflector",
+    "translations": [
+      {
+        "language": "en",
+        "name": "5-in-1 Reflector 110 cm",
+        "description": "A portable five-surface reflector for portraits, products, and natural-light sessions.",
+        "badge": "In stock",
+        "condition": "New",
+        "condition_details": "New, folded in the original carrying pouch.",
+        "included": "Translucent core, reversible gold/silver and white/black covers, and carrying pouch.",
+        "compatibility": "Handheld use or mounting on any reflector arm with a 110 cm capacity.",
+        "warranty": "24-month warranty on the frame.",
+        "specs": [
+          {
+            "label": "Diameter",
+            "value": "110 cm"
+          },
+          {
+            "label": "Surfaces",
+            "value": "Gold, silver, white, black, translucent"
+          },
+          {
+            "label": "Folded size",
+            "value": "40 cm"
+          },
+          {
+            "label": "Weight",
+            "value": "720 g"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Рефлектор 5 в 1 — 110 cm",
+        "description": "Преносим рефлектор с пет повърхности за портрети, продукти и естествена светлина.",
+        "badge": "В наличност",
+        "condition": "Нов",
+        "condition_details": "Нов, сгънат в оригиналния транспортен калъф.",
+        "included": "Полупрозрачна основа, двустранни златно/сребърно и бяло/черно покрития и калъф.",
+        "compatibility": "За ръчна употреба или стойка за рефлектор с капацитет 110 cm.",
+        "warranty": "24 месеца гаранция за рамката.",
+        "specs": [
+          {
+            "label": "Диаметър",
+            "value": "110 cm"
+          },
+          {
+            "label": "Повърхности",
+            "value": "Златна, сребърна, бяла, черна, прозрачна"
+          },
+          {
+            "label": "Сгънат размер",
+            "value": "40 cm"
+          },
+          {
+            "label": "Тегло",
+            "value": "720 g"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "memory-card-128",
+    "sku": "MEM-SD-128P",
+    "brand": "Luma",
+    "category": "accessories",
+    "price": "89.90",
+    "currency": "EUR",
+    "stock_quantity": 18,
+    "image_key": "memory-card",
+    "translations": [
+      {
+        "language": "en",
+        "name": "Pro SDXC 128 GB UHS-II",
+        "description": "A V60-rated memory card for high-resolution bursts and 4K video recording.",
+        "badge": "V60",
+        "condition": "New",
+        "condition_details": "Factory-sealed retail package.",
+        "included": "One SDXC memory card and protective case.",
+        "compatibility": "Works in SDXC devices. UHS-II speed requires a UHS-II compatible camera or reader.",
+        "warranty": "60-month limited warranty.",
+        "specs": [
+          {
+            "label": "Capacity",
+            "value": "128 GB"
+          },
+          {
+            "label": "Bus",
+            "value": "UHS-II"
+          },
+          {
+            "label": "Video class",
+            "value": "V60"
+          },
+          {
+            "label": "Read speed",
+            "value": "Up to 280 MB/s"
+          }
+        ]
+      },
+      {
+        "language": "bg",
+        "name": "Карта Pro SDXC 128 GB UHS-II",
+        "description": "Карта памет V60 за серии с висока резолюция и запис на 4K видео.",
+        "badge": "V60",
+        "condition": "Нов",
+        "condition_details": "Фабрично запечатана търговска опаковка.",
+        "included": "Една SDXC карта памет и защитна кутийка.",
+        "compatibility": "Работи със SDXC устройства. UHS-II скоростта изисква съвместим фотоапарат или четец.",
+        "warranty": "60 месеца ограничена гаранция.",
+        "specs": [
+          {
+            "label": "Капацитет",
+            "value": "128 GB"
+          },
+          {
+            "label": "Шина",
+            "value": "UHS-II"
+          },
+          {
+            "label": "Видео клас",
+            "value": "V60"
+          },
+          {
+            "label": "Четене",
+            "value": "До 280 MB/s"
+          }
+        ]
+      }
+    ]
+  }
+]
