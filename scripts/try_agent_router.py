@@ -9,6 +9,8 @@ MESSAGES = [
     "Where is my order DEMO-1001?",
     "Where is order DEMO-1001? If it has not shipped, cancel it.",
     "Write a Python web scraper for me.",
+    "Колко струва Карбонов статив C42 и има ли го в наличност?",
+    "Do you have the Luma M4 Mirrorless Camera in stock?",
 ]
 
 
@@ -31,6 +33,7 @@ async def main() -> None:
             print(f"\nMessage: {message}")
             print(f"Action: {decision.action.value}")
             print(f"Order number: {decision.order_number}")
+            print(f"Product query: {decision.product_query}")
             print(f"Reason: {decision.routing_reason}")
     finally:
         await client.close()
