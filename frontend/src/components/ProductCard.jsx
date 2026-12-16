@@ -11,19 +11,19 @@ function ProductCard({ product, language, text, onOpen, onAddToCart }) {
         className="product-visual"
         type="button"
         onClick={() => onOpen(product)}
-        aria-label={`${text.details}: ${product.name[language]}`}
+        aria-label={`${text.details}: ${product.name}`}
       >
-        <span className="product-badge">{product.badge[language]}</span>
-        <img src={product.image} alt={product.name[language]} loading="lazy" />
+        <span className="product-badge">{product.badge}</span>
+        <img src={product.image} alt={product.name} loading="lazy" />
       </button>
 
       <div className="product-content">
         <div className="product-card-meta">
-          <p className="product-category">{product.category[language]}</p>
-          <span>{product.condition[language]}</span>
+          <p className="product-category">{product.categoryLabel}</p>
+          <span>{product.condition}</span>
         </div>
-        <h3>{product.name[language]}</h3>
-        <p className="product-description">{product.description[language]}</p>
+        <h3>{product.name}</h3>
+        <p className="product-description">{product.description}</p>
         <p className="product-price">{formattedPrice}</p>
         <div className="product-actions">
           <button type="button" onClick={() => onOpen(product)}>

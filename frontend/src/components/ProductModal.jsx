@@ -41,22 +41,22 @@ function ProductModal({ product, language, text, onClose, onAddToCart }) {
         </button>
 
         <div className="product-modal-visual">
-          <span className="product-badge">{product.badge[language]}</span>
-          <img src={product.image} alt={product.name[language]} />
+          <span className="product-badge">{product.badge}</span>
+          <img src={product.image} alt={product.name} />
         </div>
 
         <div className="product-modal-content">
-          <p className="product-category">{product.category[language]}</p>
-          <h2 id="product-modal-title">{product.name[language]}</h2>
+          <p className="product-category">{product.categoryLabel}</p>
+          <h2 id="product-modal-title">{product.name}</h2>
           <p className="product-sku">
             {text.sku}: {product.sku}
           </p>
-          <p className="modal-description">{product.description[language]}</p>
+          <p className="modal-description">{product.description}</p>
 
           <div className="modal-purchase-row">
             <p className="product-price">{formattedPrice}</p>
             <span className="stock-indicator">
-              {text.inStock}: {product.stock}
+              {text.inStock}: {product.stock_quantity}
             </span>
           </div>
 
@@ -64,31 +64,31 @@ function ProductModal({ product, language, text, onClose, onAddToCart }) {
             <section>
               <h3>{text.condition}</h3>
               <p>
-                <strong>{product.condition[language]}.</strong>{' '}
-                {product.conditionDetails[language]}
+                <strong>{product.condition}.</strong>{' '}
+                {product.condition_details}
               </p>
             </section>
             <section>
               <h3>{text.included}</h3>
-              <p>{product.included[language]}</p>
+              <p>{product.included}</p>
             </section>
             <section>
               <h3>{text.compatibility}</h3>
-              <p>{product.compatibility[language]}</p>
+              <p>{product.compatibility}</p>
             </section>
             <section>
               <h3>{text.warranty}</h3>
-              <p>{product.warranty[language]}</p>
+              <p>{product.warranty}</p>
             </section>
           </div>
 
           <section className="specification-section">
             <h3>{text.specifications}</h3>
             <dl>
-              {product.specs[language].map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
+              {product.specs.map((specification) => (
+                <div key={specification.label}>
+                  <dt>{specification.label}</dt>
+                  <dd>{specification.value}</dd>
                 </div>
               ))}
             </dl>

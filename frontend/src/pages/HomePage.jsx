@@ -1,25 +1,57 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { getProducts } from '../api/products.js'
 import PolicyCard from '../components/PolicyCard.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { policies } from '../data/policies.js'
-import { productCategories, products } from '../data/products.js'
+import { prepareProduct, productCategories } from '../data/productAssets.js'
 
 function HomePage({ language, text, onOpenProduct, onAddToCart }) {
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [products, setProducts] = useState([])
+  const [catalogStatus, setCatalogStatus] = useState('loading')
+
+  useEffect(() => {
+    let requestIsCurrent = true
+
+    async function loadProducts() {
+      setCatalogStatus('loading')
+
+      try {
+        const catalogProducts = await getProducts(language)
+
+        if (requestIsCurrent) {
+          setProducts(
+            catalogProducts.map((product) => prepareProduct(product, language)),
+          )
+          setCatalogStatus('ready')
+        }
+      } catch {
+        if (requestIsCurrent) {
+          setCatalogStatus('error')
+        }
+      }
+    }
+
+    loadProducts()
+
+    return () => {
+      requestIsCurrent = false
+    }
+  }, [language])
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLocaleLowerCase(language)
 
     return products.filter((product) => {
       const matchesCategory =
-        activeCategory === 'all' || product.categoryId === activeCategory
+        activeCategory === 'all' || product.category === activeCategory
       const searchableText = [
-        product.name[language],
-        product.category[language],
-        product.description[language],
+        product.name,
+        product.categoryLabel,
+        product.description,
         product.sku,
       ]
         .join(' ')
@@ -27,7 +59,7 @@ function HomePage({ language, text, onOpenProduct, onAddToCart }) {
 
       return matchesCategory && searchableText.includes(normalizedQuery)
     })
-  }, [activeCategory, language, searchQuery])
+  }, [activeCategory, language, products, searchQuery])
 
   const scrollToCatalog = () => {
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })
@@ -112,11 +144,21 @@ function HomePage({ language, text, onOpenProduct, onAddToCart }) {
           </p>
         </div>
 
-        {filteredProducts.length > 0 ? (
+        {catalogStatus === 'loading' ? (
+          <div className="empty-catalog" role="status">
+            <h3>{text.catalog.loadingTitle}</h3>
+            <p>{text.catalog.loadingDescription}</p>
+          </div>
+        ) : catalogStatus === 'error' ? (
+          <div className="empty-catalog" role="alert">
+            <h3>{text.catalog.errorTitle}</h3>
+            <p>{text.catalog.errorDescription}</p>
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <div className="product-grid">
             {filteredProducts.map((product) => (
               <ProductCard
-                key={product.id}
+                key={product.slug}
                 product={product}
                 language={language}
                 text={text.catalog}

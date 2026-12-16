@@ -35,12 +35,13 @@ function StoreApp() {
   }, [language])
 
   const handleLanguageChange = () => {
+    setSelectedProduct(null)
     setLanguage((currentLanguage) => (currentLanguage === 'en' ? 'bg' : 'en'))
   }
 
   const handleAddToCart = (product) => {
     setCartCount((currentCount) => currentCount + 1)
-    setCartMessage(`${product.name[language]} — ${text.cartAdded}`)
+    setCartMessage(`${product.name} — ${text.cartAdded}`)
 
     window.setTimeout(() => setCartMessage(''), 2600)
   }

@@ -57,6 +57,12 @@ export const translations = {
       searchPlaceholder: 'Product, category, or SKU',
       filtersLabel: 'Product categories',
       resultCount: 'products',
+      loadingTitle: 'Loading equipment',
+      loadingDescription:
+        'The current catalog is being requested from the store.',
+      errorTitle: 'The catalog is temporarily unavailable',
+      errorDescription:
+        'Start the store API and refresh the page to try again.',
       emptyTitle: 'No matching equipment',
       emptyDescription: 'Try another category or a shorter search phrase.',
     },
@@ -305,6 +311,10 @@ export const translations = {
       searchPlaceholder: 'Продукт, категория или артикул',
       filtersLabel: 'Категории продукти',
       resultCount: 'продукта',
+      loadingTitle: 'Зареждаме продуктите',
+      loadingDescription: 'Актуалният каталог се заявява от магазина.',
+      errorTitle: 'Каталогът временно не е достъпен',
+      errorDescription: 'Стартирайте API на магазина и обновете страницата.',
       emptyTitle: 'Няма намерени продукти',
       emptyDescription:
         'Опитайте друга категория или по-кратка дума за търсене.',
