@@ -12,6 +12,7 @@ from support_agent.services.order_cancellation import (
     OrderCancellationService,
 )
 from support_agent.services.order_lookup import OrderLookupService
+from support_agent.services.product_answer import ProductAnswerService
 from support_agent.services.rag_answer import RagAnswerService
 
 BULGARIAN_ORDER_STATUS_LABELS = {
@@ -30,11 +31,13 @@ class AgentNodes:
         rag_answer_service: RagAnswerService,
         order_lookup_service: OrderLookupService,
         order_cancellation_service: OrderCancellationService,
+        product_answer_service: ProductAnswerService,
     ) -> None:
         self.router = router
         self.rag_answer_service = rag_answer_service
         self.order_lookup_service = order_lookup_service
         self.order_cancellation_service = order_cancellation_service
+        self.product_answer_service = product_answer_service
 
     async def classify_request(
         self,
@@ -60,6 +63,39 @@ class AgentNodes:
         return {
             "answer": result.answer,
             "sources": result.sources,
+            "requires_confirmation": False,
+        }
+
+    async def search_products(
+        self,
+        state: AgentState,
+    ) -> dict[str, object]:
+        decision = state["decision"]
+        language = state["language"]
+        product_query = decision.product_query
+
+        if product_query is None:
+            answer = (
+                "Моля, посочете името или артикулния номер на продукта."
+                if language == DocumentLanguage.BULGARIAN
+                else "Please provide the product name or SKU."
+            )
+
+            return {
+                "answer": answer,
+                "sources": (),
+                "requires_confirmation": False,
+            }
+
+        result = await self.product_answer_service.answer(
+            question=state["message"],
+            product_query=product_query,
+            language=language,
+        )
+
+        return {
+            "answer": result.answer,
+            "sources": (),
             "requires_confirmation": False,
         }
 

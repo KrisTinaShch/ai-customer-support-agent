@@ -4,6 +4,8 @@ from uuid import uuid4
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
+from support_agent.services.product_answer import ProductAnswerService
+from support_agent.services.product_catalog import ProductCatalogService
 from support_agent.agent.checkpointing import create_checkpoint_serializer
 from support_agent.agent.nodes import AgentNodes
 from support_agent.agent.router import AgentRouter
@@ -72,6 +74,12 @@ async def main() -> None:
         nodes = AgentNodes(
             router=router,
             rag_answer_service=rag_answer_service,
+            product_answer_service=ProductAnswerService(
+                catalog_service=ProductCatalogService(
+                    async_session_factory,
+                ),
+                answer_generator=chat_client,
+            ),
             order_lookup_service=OrderLookupService(
                 async_session_factory,
             ),

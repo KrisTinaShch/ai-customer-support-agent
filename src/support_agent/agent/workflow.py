@@ -29,6 +29,11 @@ def build_agent_graph(
     )
 
     workflow.add_node(
+        "search_products",
+        nodes.search_products,
+    )
+
+    workflow.add_node(
         "get_order",
         nodes.get_order,
     )
@@ -58,6 +63,7 @@ def build_agent_graph(
         route_agent_action,
         {
             AgentAction.SEARCH_KNOWLEDGE: "search_knowledge",
+            AgentAction.SEARCH_PRODUCTS: "search_products",
             AgentAction.GET_ORDER: "get_order",
             AgentAction.REQUEST_CANCELLATION: "request_cancellation",
             AgentAction.UNSUPPORTED: "unsupported",
@@ -66,6 +72,11 @@ def build_agent_graph(
 
     workflow.add_edge(
         "search_knowledge",
+        END,
+    )
+
+    workflow.add_edge(
+        "search_products",
         END,
     )
 

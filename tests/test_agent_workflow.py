@@ -21,12 +21,13 @@ from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderResponse, OrderStatus
 from support_agent.services.order_cancellation import OrderCancellationService
 from support_agent.services.order_lookup import OrderLookupService
+from support_agent.services.product_answer import ProductAnswer, ProductAnswerService
 from support_agent.services.rag_answer import RagAnswer, RagAnswerService
 
 
 def build_test_graph(
     decision: AgentDecision,
-) -> tuple[CompiledStateGraph, Mock, Mock, Mock, Mock]:
+) -> tuple[CompiledStateGraph, Mock, Mock, Mock, Mock, Mock]:
     router = Mock(spec=AgentRouter)
     router.decide = AsyncMock(return_value=decision)
 
@@ -35,6 +36,14 @@ def build_test_graph(
         return_value=RagAnswer(
             answer="Knowledge-base answer. [Source 1]",
             sources=(),
+        )
+    )
+
+    product_answer_service = Mock(spec=ProductAnswerService)
+    product_answer_service.answer = AsyncMock(
+        return_value=ProductAnswer(
+            answer="Product catalog answer.",
+            products=(),
         )
     )
 
@@ -60,6 +69,7 @@ def build_test_graph(
         nodes=AgentNodes(
             router=router,
             rag_answer_service=rag_answer_service,
+            product_answer_service=product_answer_service,
             order_lookup_service=order_lookup_service,
             order_cancellation_service=order_cancellation_service,
         ),
@@ -72,6 +82,7 @@ def build_test_graph(
         graph,
         router,
         rag_answer_service,
+        product_answer_service,
         order_lookup_service,
         order_cancellation_service,
     )
@@ -92,12 +103,18 @@ def test_agent_graph_routes_every_supported_action(
             }
             else None
         ),
+        product_query=(
+            "Carbon Travel Tripod C42"
+            if action is AgentAction.SEARCH_PRODUCTS
+            else None
+        ),
         routing_reason="Test routing decision.",
     )
     (
         graph,
         router,
         rag_answer_service,
+        product_answer_service,
         order_lookup_service,
         order_cancellation_service,
     ) = build_test_graph(decision)
@@ -129,6 +146,17 @@ def test_agent_graph_routes_every_supported_action(
         assert result["answer"] == "Knowledge-base answer. [Source 1]"
         assert result["requires_confirmation"] is False
         rag_answer_service.answer.assert_awaited_once()
+        product_answer_service.answer.assert_not_awaited()
+        order_lookup_service.get_order.assert_not_awaited()
+    elif action is AgentAction.SEARCH_PRODUCTS:
+        assert result["answer"] == "Product catalog answer."
+        assert result["requires_confirmation"] is False
+        rag_answer_service.answer.assert_not_awaited()
+        product_answer_service.answer.assert_awaited_once_with(
+            question="Test customer message",
+            product_query="Carbon Travel Tripod C42",
+            language=DocumentLanguage.ENGLISH,
+        )
         order_lookup_service.get_order.assert_not_awaited()
     elif action is AgentAction.GET_ORDER:
         assert result["order"].order_number == "DEMO-1001"
@@ -164,7 +192,7 @@ def test_agent_graph_cancels_order_after_approval() -> None:
         order_number="DEMO-1001",
         routing_reason="The customer asks to cancel the order.",
     )
-    graph, _, _, _, order_cancellation_service = build_test_graph(decision)
+    graph, _, _, _, _, order_cancellation_service = build_test_graph(decision)
     config = {
         "configurable": {
             "thread_id": "approve-cancellation",
@@ -202,7 +230,7 @@ def test_agent_graph_keeps_bulgarian_after_checkpoint_resume() -> None:
         order_number="DEMO-1001",
         routing_reason="The customer asks to cancel the order.",
     )
-    graph, _, _, _, order_cancellation_service = build_test_graph(decision)
+    graph, _, _, _, _, order_cancellation_service = build_test_graph(decision)
     config = {
         "configurable": {
             "thread_id": "approve-cancellation-bg",
@@ -243,7 +271,7 @@ def test_agent_graph_does_not_cancel_order_after_rejection() -> None:
         order_number="DEMO-1001",
         routing_reason="The customer asks to cancel the order.",
     )
-    graph, _, _, _, order_cancellation_service = build_test_graph(decision)
+    graph, _, _, _, _, order_cancellation_service = build_test_graph(decision)
     config = {
         "configurable": {
             "thread_id": "reject-cancellation",

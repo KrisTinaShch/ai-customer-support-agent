@@ -30,6 +30,8 @@ from support_agent.rag.search import QdrantHybridSearch
 from support_agent.services.agent import AgentService
 from support_agent.services.order_cancellation import OrderCancellationService
 from support_agent.services.order_lookup import OrderLookupService
+from support_agent.services.product_answer import ProductAnswerService
+from support_agent.services.product_catalog import ProductCatalogService
 from support_agent.services.rag_answer import RagAnswerService
 
 
@@ -72,6 +74,15 @@ async def lifespan(
             result_limit=3,
         )
 
+        product_catalog_service = ProductCatalogService(
+            async_session_factory,
+        )
+
+        product_answer_service = ProductAnswerService(
+            catalog_service=product_catalog_service,
+            answer_generator=chat_client,
+        )
+
         app.state.rag_answer_service = rag_answer_service
 
         agent_nodes = AgentNodes(
@@ -79,6 +90,7 @@ async def lifespan(
                 generator=chat_client,
             ),
             rag_answer_service=rag_answer_service,
+            product_answer_service=product_answer_service,
             order_lookup_service=OrderLookupService(
                 async_session_factory,
             ),

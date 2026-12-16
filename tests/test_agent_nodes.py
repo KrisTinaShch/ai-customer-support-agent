@@ -9,6 +9,7 @@ from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderResponse, OrderStatus
 from support_agent.services.order_cancellation import OrderCancellationService
 from support_agent.services.order_lookup import OrderLookupService
+from support_agent.services.product_answer import ProductAnswer, ProductAnswerService
 from support_agent.services.rag_answer import RagAnswer, RagAnswerService
 
 
@@ -17,10 +18,13 @@ def build_nodes(
     router: AgentRouter,
     rag_answer_service: RagAnswerService,
     order_lookup_service: OrderLookupService,
+    product_answer_service: ProductAnswerService | None = None,
 ) -> AgentNodes:
     return AgentNodes(
         router=router,
         rag_answer_service=rag_answer_service,
+        product_answer_service=product_answer_service
+        or Mock(spec=ProductAnswerService),
         order_lookup_service=order_lookup_service,
         order_cancellation_service=Mock(spec=OrderCancellationService),
     )
@@ -85,6 +89,75 @@ def test_search_knowledge_returns_rag_answer_update() -> None:
         question="How long do I have to return a product?",
         language=DocumentLanguage.ENGLISH,
     )
+
+
+def test_search_products_returns_catalog_answer_update() -> None:
+    router = Mock(spec=AgentRouter)
+    rag_answer_service = Mock(spec=RagAnswerService)
+    product_answer_service = Mock(spec=ProductAnswerService)
+    product_answer_service.answer = AsyncMock(
+        return_value=ProductAnswer(
+            answer="Стативът струва 310 EUR и е в наличност.",
+            products=(),
+        )
+    )
+    nodes = build_nodes(
+        router=router,
+        rag_answer_service=rag_answer_service,
+        product_answer_service=product_answer_service,
+        order_lookup_service=Mock(spec=OrderLookupService),
+    )
+    state = AgentState(
+        message="Колко струва Карбонов статив C42?",
+        language=DocumentLanguage.BULGARIAN,
+        decision=AgentDecision(
+            action=AgentAction.SEARCH_PRODUCTS,
+            product_query="Карбонов статив C42",
+            routing_reason="The customer asks about a specific product.",
+        ),
+    )
+
+    update = asyncio.run(nodes.search_products(state))
+
+    assert update == {
+        "answer": "Стативът струва 310 EUR и е в наличност.",
+        "sources": (),
+        "requires_confirmation": False,
+    }
+    product_answer_service.answer.assert_awaited_once_with(
+        question="Колко струва Карбонов статив C42?",
+        product_query="Карбонов статив C42",
+        language=DocumentLanguage.BULGARIAN,
+    )
+
+
+def test_search_products_asks_for_missing_product_query() -> None:
+    product_answer_service = Mock(spec=ProductAnswerService)
+    product_answer_service.answer = AsyncMock()
+    nodes = build_nodes(
+        router=Mock(spec=AgentRouter),
+        rag_answer_service=Mock(spec=RagAnswerService),
+        product_answer_service=product_answer_service,
+        order_lookup_service=Mock(spec=OrderLookupService),
+    )
+    state = AgentState(
+        message="Колко струва този продукт?",
+        language=DocumentLanguage.BULGARIAN,
+        decision=AgentDecision(
+            action=AgentAction.SEARCH_PRODUCTS,
+            product_query=None,
+            routing_reason="The product name is missing.",
+        ),
+    )
+
+    update = asyncio.run(nodes.search_products(state))
+
+    assert update == {
+        "answer": "Моля, посочете името или артикулния номер на продукта.",
+        "sources": (),
+        "requires_confirmation": False,
+    }
+    product_answer_service.answer.assert_not_awaited()
 
 
 def test_get_order_returns_database_result() -> None:
