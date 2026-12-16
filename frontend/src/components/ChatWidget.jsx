@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 
 import { confirmAgentAction, sendAgentMessage } from '../api/agent.js'
+import ChatProductCard from './ChatProductCard.jsx'
 
 function createMessage(role, content, options = {}) {
   return {
@@ -8,6 +9,7 @@ function createMessage(role, content, options = {}) {
     role,
     content,
     sources: options.sources ?? [],
+    products: options.products ?? [],
     requiresConfirmation: options.requiresConfirmation ?? false,
     conversationId: options.conversationId ?? null,
   }
@@ -57,6 +59,7 @@ function ChatWidget({ language, text }) {
       appendMessage(
         createMessage('assistant', response.answer, {
           sources: response.sources,
+          products: response.products,
           requiresConfirmation: response.requires_confirmation,
           conversationId: response.conversation_id,
         }),
@@ -122,7 +125,9 @@ function ChatWidget({ language, text }) {
             {messages.map((currentMessage) => (
               <article
                 key={currentMessage.id}
-                className={`chat-message ${currentMessage.role}-message`}
+                className={`chat-message ${currentMessage.role}-message ${
+                  currentMessage.products.length > 0 ? 'has-products' : ''
+                }`}
               >
                 <span>
                   {currentMessage.role === 'assistant'
@@ -130,6 +135,19 @@ function ChatWidget({ language, text }) {
                     : text.customerLabel}
                 </span>
                 <p>{currentMessage.content}</p>
+
+                {currentMessage.products.length > 0 && (
+                  <div className="chat-products">
+                    {currentMessage.products.map((product) => (
+                      <ChatProductCard
+                        key={`${product.slug}-${product.language}`}
+                        product={product}
+                        language={language}
+                        text={text}
+                      />
+                    ))}
+                  </div>
+                )}
 
                 {currentMessage.sources.length > 0 && (
                   <details className="chat-sources">

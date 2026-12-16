@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, field_validator
 from support_agent.agent.schemas import AgentAction
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderResponse
+from support_agent.schemas.product import ProductResponse
 
 
 class AgentMessageRequest(BaseModel):
@@ -44,4 +45,5 @@ class AgentResponse(BaseModel):
     answer: str
     sources: list[AgentSourceResponse]
     order: OrderResponse | None = None
+    products: list[ProductResponse] = Field(default_factory=list)
     requires_confirmation: bool = False

@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
@@ -14,6 +15,7 @@ from support_agent.rag.schemas import (
     KnowledgeChunk,
 )
 from support_agent.schemas.order import OrderResponse, OrderStatus
+from support_agent.schemas.product import ProductCategory, ProductResponse
 from support_agent.services.agent import (
     AgentResult,
     AgentService,
@@ -44,6 +46,29 @@ def _make_chunk() -> KnowledgeChunk:
         updated_at=date(2026, 12, 1),
         content="Unused products can be returned within 14 calendar days.",
         source_path=Path("returns.en.md"),
+    )
+
+
+def _make_product() -> ProductResponse:
+    return ProductResponse(
+        slug="carbon-travel-tripod",
+        sku="ACC-TRI-C42",
+        brand="Luma",
+        category=ProductCategory.ACCESSORIES,
+        language=DocumentLanguage.BULGARIAN,
+        name="Карбонов статив C42",
+        description="Компактен карбонов статив.",
+        price=Decimal("310.00"),
+        currency="EUR",
+        stock_quantity=6,
+        image_key="tripod",
+        badge="За пътуване",
+        condition="Нов",
+        condition_details="Нов продукт.",
+        included="Статив, глава и чанта.",
+        compatibility="Съвместима Arca-Swiss плочка.",
+        warranty="24 месеца гаранция.",
+        specs=[],
     )
 
 
@@ -85,12 +110,43 @@ def test_agent_message_returns_answer_and_sources() -> None:
             }
         ],
         "order": None,
+        "products": [],
         "requires_confirmation": False,
     }
     service.send_message.assert_awaited_once_with(
         message="How long do I have to return a product?",
         language=DocumentLanguage.ENGLISH,
     )
+
+
+def test_agent_message_returns_matching_products() -> None:
+    product = _make_product()
+    service = Mock(spec=AgentService)
+    service.send_message = AsyncMock(
+        return_value=AgentResult(
+            conversation_id=CONVERSATION_ID,
+            action=AgentAction.SEARCH_PRODUCTS,
+            answer="Стативът струва 310 EUR и е в наличност.",
+            sources=(),
+            order=None,
+            products=(product,),
+            requires_confirmation=False,
+        )
+    )
+    client = _create_client(service)
+
+    response = client.post(
+        "/agent/messages",
+        json={
+            "message": "Колко струва Карбонов статив C42?",
+            "language": "bg",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["products"] == [
+        product.model_dump(mode="json"),
+    ]
 
 
 def test_agent_confirmation_returns_canceled_order() -> None:

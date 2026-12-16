@@ -38,6 +38,7 @@ def _build_response(
         answer=result.answer,
         sources=sources,
         order=result.order,
+        products=list(result.products),
         requires_confirmation=result.requires_confirmation,
     )
 

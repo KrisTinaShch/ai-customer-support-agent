@@ -1513,6 +1513,104 @@
   color: var(--color-muted);
 }
 
+.chat-message.has-products {
+  width: 100%;
+  max-width: 100%;
+}
+
+.chat-products {
+  display: grid;
+  margin-top: 12px;
+  gap: 8px;
+}
+
+.chat-product-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  color: var(--color-text);
+  background: #101116;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.chat-product-card:hover {
+  border-color: rgba(245, 197, 24, 0.62);
+  background: #17181d;
+}
+
+.chat-product-card img {
+  width: 72px;
+  height: 72px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.chat-product-card > div {
+  min-width: 0;
+}
+
+.chat-product-card span,
+.chat-product-card strong,
+.chat-product-card small {
+  display: block;
+}
+
+.chat-product-card span {
+  overflow: hidden;
+  color: var(--color-primary);
+  font-size: 0.56rem;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.chat-product-card strong {
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-product-card p {
+  margin: 5px 0 0;
+  color: var(--color-text);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.chat-product-card small {
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: 0.62rem;
+}
+
+.chat-product-card small.is-available {
+  color: #62d58a;
+}
+
+.chat-product-card small.is-unavailable {
+  color: #e78383;
+}
+
+.chat-product-card > b {
+  align-self: start;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+}
+
 .chat-sources {
   margin-top: 12px;
   padding-top: 10px;

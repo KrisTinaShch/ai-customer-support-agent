@@ -9,6 +9,7 @@ from support_agent.agent.state import AgentState
 from support_agent.llm.citations import CitedSource
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderResponse
+from support_agent.schemas.product import ProductResponse
 
 
 class NoPendingCancellationError(RuntimeError):
@@ -23,6 +24,7 @@ class AgentResult:
     sources: tuple[CitedSource, ...]
     order: OrderResponse | None
     requires_confirmation: bool
+    products: tuple[ProductResponse, ...] = ()
 
 
 class AgentService:
@@ -78,6 +80,7 @@ class AgentService:
             answer=state["answer"],
             sources=state.get("sources", ()),
             order=state.get("order"),
+            products=state.get("products", ()),
             requires_confirmation=state.get(
                 "requires_confirmation",
                 False,

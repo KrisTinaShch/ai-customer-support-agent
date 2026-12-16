@@ -96,6 +96,7 @@ class AgentNodes:
         return {
             "answer": result.answer,
             "sources": (),
+            "products": result.products,
             "requires_confirmation": False,
         }
 

@@ -1,4 +1,5 @@
 import asyncio
+from decimal import Decimal
 from unittest.mock import AsyncMock, Mock
 
 from support_agent.agent.nodes import AgentNodes
@@ -7,6 +8,7 @@ from support_agent.agent.schemas import AgentAction, AgentDecision
 from support_agent.agent.state import AgentState
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.schemas.order import OrderResponse, OrderStatus
+from support_agent.schemas.product import ProductCategory, ProductResponse
 from support_agent.services.order_cancellation import OrderCancellationService
 from support_agent.services.order_lookup import OrderLookupService
 from support_agent.services.product_answer import ProductAnswer, ProductAnswerService
@@ -27,6 +29,29 @@ def build_nodes(
         or Mock(spec=ProductAnswerService),
         order_lookup_service=order_lookup_service,
         order_cancellation_service=Mock(spec=OrderCancellationService),
+    )
+
+
+def make_product() -> ProductResponse:
+    return ProductResponse(
+        slug="carbon-travel-tripod",
+        sku="ACC-TRI-C42",
+        brand="Luma",
+        category=ProductCategory.ACCESSORIES,
+        language=DocumentLanguage.BULGARIAN,
+        name="Карбонов статив C42",
+        description="Компактен карбонов статив.",
+        price=Decimal("310.00"),
+        currency="EUR",
+        stock_quantity=6,
+        image_key="tripod",
+        badge="За пътуване",
+        condition="Нов",
+        condition_details="Нов продукт.",
+        included="Статив, глава и чанта.",
+        compatibility="Съвместима Arca-Swiss плочка.",
+        warranty="24 месеца гаранция.",
+        specs=[],
     )
 
 
@@ -92,13 +117,14 @@ def test_search_knowledge_returns_rag_answer_update() -> None:
 
 
 def test_search_products_returns_catalog_answer_update() -> None:
+    product = make_product()
     router = Mock(spec=AgentRouter)
     rag_answer_service = Mock(spec=RagAnswerService)
     product_answer_service = Mock(spec=ProductAnswerService)
     product_answer_service.answer = AsyncMock(
         return_value=ProductAnswer(
             answer="Стативът струва 310 EUR и е в наличност.",
-            products=(),
+            products=(product,),
         )
     )
     nodes = build_nodes(
@@ -122,6 +148,7 @@ def test_search_products_returns_catalog_answer_update() -> None:
     assert update == {
         "answer": "Стативът струва 310 EUR и е в наличност.",
         "sources": (),
+        "products": (product,),
         "requires_confirmation": False,
     }
     product_answer_service.answer.assert_awaited_once_with(
