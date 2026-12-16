@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from support_agent.models.product import Product, ProductTranslation
@@ -46,3 +46,38 @@ async def get_product_by_slug(
     result = await session.execute(statement)
 
     return result.tuples().one_or_none()
+
+
+async def search_products(
+    session: AsyncSession,
+    query: str,
+    *,
+    language: DocumentLanguage,
+    limit: int = 5,
+) -> list[ProductRecord]:
+    normalized_query = query.strip()
+
+    if not normalized_query:
+        return []
+
+    search_pattern = f"%{normalized_query}%"
+
+    statement = (
+        select(Product, ProductTranslation)
+        .join(Product.translations)
+        .where(
+            ProductTranslation.language == language,
+            or_(
+                ProductTranslation.name.ilike(search_pattern),
+                ProductTranslation.description.ilike(search_pattern),
+                Product.sku.ilike(search_pattern),
+                Product.brand.ilike(search_pattern),
+            ),
+        )
+        .order_by(Product.id)
+        .limit(limit)
+    )
+
+    result = await session.execute(statement)
+
+    return list(result.tuples())

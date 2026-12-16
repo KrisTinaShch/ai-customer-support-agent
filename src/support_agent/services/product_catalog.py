@@ -1,4 +1,8 @@
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from support_agent.models.product import Product, ProductTranslation
+from support_agent.rag.schemas import DocumentLanguage
+from support_agent.repositories.product import search_products
 from support_agent.schemas.product import ProductResponse
 
 
@@ -26,3 +30,31 @@ def build_product_response(
         warranty=translation.warranty,
         specs=translation.specs,
     )
+
+
+class ProductCatalogService:
+    def __init__(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        self.session_factory = session_factory
+
+    async def search(
+        self,
+        query: str,
+        *,
+        language: DocumentLanguage,
+        limit: int = 5,
+    ) -> list[ProductResponse]:
+        async with self.session_factory() as session:
+            records = await search_products(
+                session,
+                query,
+                language=language,
+                limit=limit,
+            )
+
+        return [
+            build_product_response(product, translation)
+            for product, translation in records
+        ]
