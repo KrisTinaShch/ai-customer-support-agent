@@ -4,8 +4,6 @@ from uuid import uuid4
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from support_agent.services.product_answer import ProductAnswerService
-from support_agent.services.product_catalog import ProductCatalogService
 from support_agent.agent.checkpointing import create_checkpoint_serializer
 from support_agent.agent.nodes import AgentNodes
 from support_agent.agent.router import AgentRouter
@@ -27,6 +25,8 @@ from support_agent.services.order_cancellation import (
     OrderCancellationService,
 )
 from support_agent.services.order_lookup import OrderLookupService
+from support_agent.services.product_answer import ProductAnswerService
+from support_agent.services.product_catalog import ProductCatalogService
 from support_agent.services.rag_answer import RagAnswerService
 
 
