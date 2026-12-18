@@ -107,6 +107,54 @@ class AgentEvaluationDataset(BaseModel):
         return self
 
 
+class AgentEvaluationCaseResult(BaseModel):
+    case_id: str = Field(min_length=1)
+    language: DocumentLanguage
+
+    expected_action: AgentAction
+    actual_action: AgentAction
+    action_correct: bool
+
+    expected_order_number: str | None = None
+    actual_order_number: str | None = None
+    order_number_correct: bool | None = None
+
+    expected_product_slug: str | None = None
+    actual_product_query: str | None = None
+    retrieved_product_slugs: list[str] = Field(default_factory=list)
+    product_hit: bool | None = None
+
+    routing_reason: str = Field(min_length=1)
+    latency_seconds: float = Field(ge=0.0)
+
+
+class AgentEvaluationReport(BaseModel):
+    action_accuracy: float = Field(
+        ge=0.0,
+        le=1.0,
+    )
+
+    order_number_case_count: int = Field(ge=0)
+    order_number_accuracy: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+    )
+
+    product_case_count: int = Field(ge=0)
+    product_hit_rate: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+    )
+
+    mean_routing_latency_seconds: float = Field(ge=0.0)
+
+    case_results: list[AgentEvaluationCaseResult] = Field(
+        min_length=1,
+    )
+
+
 class RetrievalEvaluationQuestionResult(BaseModel):
     question_id: str = Field(min_length=1)
     language: DocumentLanguage
