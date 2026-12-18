@@ -1,0 +1,30 @@
+version: "1.0"
+
+cases:
+  - case_id: bg-returns-policy
+    language: bg
+    message: Какъв е срокът за връщане на неизползван продукт?
+    expected_action: search_knowledge
+
+  - case_id: bg-product-tripod
+    language: bg
+    message: Колко струва Карбонов статив C42 и има ли го в наличност?
+    expected_action: search_products
+    expected_product_slug: carbon-travel-tripod
+
+  - case_id: en-order-status
+    language: en
+    message: Where is my order DEMO-1003?
+    expected_action: get_order
+    expected_order_number: DEMO-1003
+
+  - case_id: en-order-cancellation
+    language: en
+    message: Cancel order DEMO-1002 if it has not shipped yet.
+    expected_action: request_cancellation
+    expected_order_number: DEMO-1002
+
+  - case_id: en-unsupported-request
+    language: en
+    message: Write a Python web scraper for me.
+    expected_action: unsupported

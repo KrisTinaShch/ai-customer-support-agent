@@ -3,6 +3,7 @@ from pathlib import Path
 import yaml
 
 from support_agent.evaluation.schemas import (
+    AgentEvaluationDataset,
     GenerationEvaluationDataset,
     RetrievalEvaluationDataset,
 )
@@ -46,3 +47,11 @@ def load_generation_evaluation_dataset(
     data = _load_evaluation_data(path)
 
     return GenerationEvaluationDataset.model_validate(data)
+
+
+def load_agent_evaluation_dataset(
+    path: Path,
+) -> AgentEvaluationDataset:
+    data = _load_evaluation_data(path)
+
+    return AgentEvaluationDataset.model_validate(data)

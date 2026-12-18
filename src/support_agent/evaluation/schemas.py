@@ -3,6 +3,7 @@ from typing import Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from support_agent.agent.schemas import AgentAction
 from support_agent.rag.schemas import DocumentLanguage
 
 
@@ -65,6 +66,43 @@ class GenerationEvaluationDataset(BaseModel):
             raise ValueError(
                 f"Question IDs must be unique. Duplicates: {formatted_ids}"
             )
+
+        return self
+
+
+class AgentEvaluationCase(BaseModel):
+    case_id: str = Field(min_length=1)
+    language: DocumentLanguage
+    message: str = Field(min_length=1)
+    expected_action: AgentAction
+    expected_order_number: str | None = Field(
+        default=None,
+        min_length=1,
+    )
+    expected_product_slug: str | None = Field(
+        default=None,
+        min_length=1,
+    )
+
+
+class AgentEvaluationDataset(BaseModel):
+    version: str = Field(min_length=1)
+    cases: list[AgentEvaluationCase] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_unique_case_ids(self) -> Self:
+        case_id_counts = Counter(
+            evaluation_case.case_id for evaluation_case in self.cases
+        )
+
+        duplicate_ids = sorted(
+            case_id for case_id, count in case_id_counts.items() if count > 1
+        )
+
+        if duplicate_ids:
+            formatted_ids = ", ".join(duplicate_ids)
+
+            raise ValueError(f"Case IDs must be unique. Duplicates: {formatted_ids}")
 
         return self
 
