@@ -38,8 +38,8 @@ def test_load_project_retrieval_evaluation_dataset() -> None:
 def test_load_project_agent_evaluation_dataset() -> None:
     dataset = load_agent_evaluation_dataset(Path("evaluation/agent_cases.yaml"))
 
-    assert dataset.version == "1.0"
-    assert len(dataset.cases) == 5
+    assert dataset.version == "1.1"
+    assert len(dataset.cases) == 12
     assert {evaluation_case.expected_action for evaluation_case in dataset.cases} == {
         AgentAction.SEARCH_KNOWLEDGE,
         AgentAction.SEARCH_PRODUCTS,

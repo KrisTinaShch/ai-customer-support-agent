@@ -62,14 +62,21 @@ async def search_products(
 
     search_pattern = f"%{normalized_query}%"
 
+    translation_match = Product.translations.any(
+        or_(
+            ProductTranslation.name.ilike(search_pattern),
+            ProductTranslation.description.ilike(search_pattern),
+        )
+    )
+
     statement = (
         select(Product, ProductTranslation)
         .join(Product.translations)
         .where(
             ProductTranslation.language == language,
             or_(
-                ProductTranslation.name.ilike(search_pattern),
-                ProductTranslation.description.ilike(search_pattern),
+                translation_match,
+                Product.slug.ilike(search_pattern),
                 Product.sku.ilike(search_pattern),
                 Product.brand.ilike(search_pattern),
             ),
