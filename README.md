@@ -40,6 +40,12 @@ The seed data contains five orders in different states:
 
 Running the seed command does not reset orders that already exist. Delete the local PostgreSQL volume if you need a completely fresh demo state.
 
+To restore only the five demo orders before a presentation, without deleting products, vectors, or model caches, run:
+
+```powershell
+docker compose exec api python -m support_agent.db.seed --reset-orders
+```
+
 ## Architecture
 
 ```mermaid

@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 from decimal import Decimal
 
@@ -47,30 +48,45 @@ DEMO_ORDERS = [
 ]
 
 
-async def seed_orders() -> None:
+async def seed_orders(*, reset_existing: bool = False) -> None:
     async with async_session_factory() as session:
-        result = await session.scalars(select(Order.order_number))
-        existing_order_numbers = set(result)
+        result = await session.scalars(select(Order))
+        existing_orders = {order.order_number: order for order in result}
 
-        new_orders = [
-            Order(**order_data)
-            for order_data in DEMO_ORDERS
-            if order_data["order_number"] not in existing_order_numbers
-        ]
+        new_orders: list[Order] = []
+        reset_count = 0
 
-        if not new_orders:
+        for order_data in DEMO_ORDERS:
+            order_number = order_data["order_number"]
+            existing_order = existing_orders.get(order_number)
+
+            if existing_order is None:
+                new_orders.append(Order(**order_data))
+                continue
+
+            if reset_existing:
+                for field_name, value in order_data.items():
+                    setattr(existing_order, field_name, value)
+
+                reset_count += 1
+
+        if not new_orders and not reset_count:
             print("Demo orders already exist.")
             return
 
         session.add_all(new_orders)
         await session.commit()
 
-        print(f"Added {len(new_orders)} demo orders.")
+        if new_orders:
+            print(f"Added {len(new_orders)} demo orders.")
+
+        if reset_count:
+            print(f"Reset {reset_count} demo orders.")
 
 
-async def seed_demo_data() -> None:
+async def seed_demo_data(*, reset_orders: bool = False) -> None:
     try:
-        await seed_orders()
+        await seed_orders(reset_existing=reset_orders)
 
         added_count, updated_count = await seed_products()
         print(
@@ -82,4 +98,18 @@ async def seed_demo_data() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(seed_demo_data())
+    parser = argparse.ArgumentParser(
+        description="Seed the demo product catalog and orders.",
+    )
+    parser.add_argument(
+        "--reset-orders",
+        action="store_true",
+        help="Restore demo orders to their original statuses and values.",
+    )
+    arguments = parser.parse_args()
+
+    asyncio.run(
+        seed_demo_data(
+            reset_orders=arguments.reset_orders,
+        )
+    )
