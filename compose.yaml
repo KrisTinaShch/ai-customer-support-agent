@@ -29,6 +29,52 @@ services:
       - "127.0.0.1:6333:6333"
     volumes:
       - qdrant_data:/qdrant/storage
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - alembic
+      - upgrade
+      - head
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION_NAME: "${QDRANT_COLLECTION_NAME:-knowledge_chunks}"
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen3:4b-instruct}"
+      OLLAMA_TIMEOUT_SECONDS: "${OLLAMA_TIMEOUT_SECONDS:-120}"
+      OLLAMA_TEMPERATURE: "${OLLAMA_TEMPERATURE:-0.0}"
+      OLLAMA_SEED: "${OLLAMA_SEED:-42}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - huggingface_cache:/home/appuser/.cache/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_started
+    init: true
 volumes:
   postgres_data:
   qdrant_data:
+  huggingface_cache:

@@ -1,0 +1,31 @@
+# Git and IDE
+.git/
+.idea/
+
+# Local Python environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local caches
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Tests and evaluation data
+tests/
+evaluation/
+
+# Frontend is deployed separately
+frontend/
+
+# Local build artifacts
+dist/
+build/
+*.egg-info/
+
+# Local Docker Desktop data and temporary volume backups
+.docker-storage/
+.docker-volume-backup/

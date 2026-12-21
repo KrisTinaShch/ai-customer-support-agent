@@ -17,8 +17,19 @@ dependencies = [
     "qdrant-client>=1.20.0,<2.0.0",
     "sentence-transformers>=6.3.0",
     "sqlalchemy[asyncio]>=2.1.9",
+    "torch>=2.15.0",
     "uvicorn[standard]>=0.54.0",
 ]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
