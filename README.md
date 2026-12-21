@@ -6,6 +6,14 @@ A bilingual AI customer support system for an e-commerce photography store. The 
 
 The repository contains a complete local demo: a React storefront, a FastAPI backend, a LangGraph agent, a PostgreSQL database, a Qdrant vector store, and a local Qwen model served by Ollama.
 
+## Demo
+
+![Luma photography store homepage](docs/screenshots/storefront-home.png)
+
+![Luma assistant returning a product price and live stock count](docs/screenshots/assistant-product-search.png)
+
+The storefront presents a realistic bilingual photography catalog. Its embedded assistant uses the product database for current price and stock questions, while policy questions are answered from the cited knowledge base.
+
 ## What the assistant can do
 
 - Answer store-policy questions in English and Bulgarian using retrieval-augmented generation (RAG).
