@@ -17,6 +17,10 @@ jobs:
   quality:
     name: Lint and test
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_DB: test_support_agent
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
 
     steps:
       - name: Check out repository
