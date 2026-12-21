@@ -4,6 +4,8 @@ from typing import Protocol
 
 from support_agent.llm.citations import (
     CitedSource,
+    InvalidCitationError,
+    MissingCitationError,
     resolve_citations,
 )
 from support_agent.llm.fact_extraction import FactExtractor
@@ -11,6 +13,7 @@ from support_agent.llm.prompts import (
     SYSTEM_PROMPT,
     EmptyContextError,
     build_answer_from_plan_prompt,
+    build_citation_retry_prompt,
 )
 from support_agent.rag.schemas import DocumentLanguage
 from support_agent.rag.search import SemanticSearch
@@ -73,8 +76,14 @@ class RagAnswerService:
 
         plan = await self.fact_extractor.extract(
             question=cleaned_question,
-            chunks=chunks,
+            chunks=chunks[:1],
         )
+
+        if not plan.has_sufficient_context and len(chunks) > 1:
+            plan = await self.fact_extractor.extract(
+                question=cleaned_question,
+                chunks=chunks,
+            )
 
         user_prompt = build_answer_from_plan_prompt(
             question=cleaned_question,
@@ -86,10 +95,30 @@ class RagAnswerService:
             user_prompt=user_prompt,
         )
 
-        cited_sources = resolve_citations(
-            answer=generated_answer,
-            chunks=chunks,
+        allowed_source_positions = tuple(
+            dict.fromkeys(fact.source_position for fact in plan.facts)
         )
+
+        try:
+            cited_sources = resolve_citations(
+                answer=generated_answer,
+                chunks=chunks,
+                allowed_positions=allowed_source_positions,
+            )
+        except (InvalidCitationError, MissingCitationError):
+            retry_prompt = build_citation_retry_prompt(
+                user_prompt=user_prompt,
+                allowed_source_positions=allowed_source_positions,
+            )
+            generated_answer = await self.answer_generator.generate(
+                system_prompt=SYSTEM_PROMPT,
+                user_prompt=retry_prompt,
+            )
+            cited_sources = resolve_citations(
+                answer=generated_answer,
+                chunks=chunks,
+                allowed_positions=allowed_source_positions,
+            )
 
         return RagAnswer(
             answer=generated_answer,

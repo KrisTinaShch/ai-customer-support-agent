@@ -96,13 +96,15 @@ The RAG pipeline was selected through experiments rather than by choosing a mode
 | `multilingual-e5-base` MRR@3 | 0.975 |
 | Qdrant + `bge-reranker-v2-m3` MRR@3 | 1.000 |
 | Reranked Recall@3 / Hit Rate@3 | 1.000 / 1.000 |
+| Generation citation precision / recall | 1.000 / 1.000 |
+| Generation faithfulness / completeness | 1.000 / 1.000 |
 | Agent routing accuracy on 12 cases | 1.000 |
 | Order-number extraction accuracy | 1.000 |
 | Product hit rate | 1.000 |
 
 The retrieval evaluation contains 20 manually labeled English and Bulgarian questions. The agent evaluation contains 12 routing cases, including missing order numbers, mixed-language product names, multiple intents, and a prompt-injection-style unsupported request. These are small local evaluation sets, so the scores describe this demo dataset rather than general production performance.
 
-Detailed results and limitations are recorded in [`evaluation/retrieval_experiments.md`](evaluation/retrieval_experiments.md). Reproducible scripts are provided for retrieval, generation, and agent evaluation.
+Detailed results and limitations are recorded in [`evaluation/retrieval_experiments.md`](evaluation/retrieval_experiments.md) and [`evaluation/generation_experiments.md`](evaluation/generation_experiments.md). Reproducible scripts are provided for retrieval, generation, and agent evaluation.
 
 ## Technology stack
 

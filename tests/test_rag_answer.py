@@ -198,3 +198,102 @@ def test_service_rejects_invalid_result_limit() -> None:
             answer_generator=Mock(spec=AnswerGenerator),
             result_limit=0,
         )
+
+
+def test_answer_retries_generation_after_invalid_citation() -> None:
+    chunk = _make_chunk()
+    plan = _make_plan()
+
+    search_engine = Mock(spec=SemanticSearch)
+    search_engine.search.return_value = [
+        SearchResult(
+            chunk=chunk,
+            score=0.98,
+        )
+    ]
+
+    answer_generator = Mock(spec=AnswerGenerator)
+    answer_generator.generate = AsyncMock(
+        side_effect=[
+            "Невалидна връзка. [Source -1]",
+            "Адресът не може да бъде променен. [Source 1]",
+        ]
+    )
+
+    service = RagAnswerService(
+        search_engine=search_engine,
+        fact_extractor=_make_fact_extractor(plan),
+        answer_generator=answer_generator,
+    )
+
+    result = asyncio.run(
+        service.answer(
+            question="Мога ли да променя адреса?",
+            language=DocumentLanguage.BULGARIAN,
+        )
+    )
+
+    assert answer_generator.generate.await_count == 2
+    retry_call = answer_generator.generate.await_args_list[1]
+    assert "Citation correction:" in retry_call.kwargs["user_prompt"]
+    assert "Allowed citation labels: [Source 1]." in retry_call.kwargs["user_prompt"]
+    assert result.answer.endswith("[Source 1]")
+    assert result.sources[0].position == 1
+
+
+def test_answer_expands_context_when_first_chunk_is_insufficient() -> None:
+    first_chunk = _make_chunk()
+    second_chunk = first_chunk.model_copy(
+        update={
+            "chunk_id": "shipping-policy-bg:5",
+            "chunk_index": 5,
+        }
+    )
+
+    search_engine = Mock(spec=SemanticSearch)
+    search_engine.search.return_value = [
+        SearchResult(chunk=first_chunk, score=0.98),
+        SearchResult(chunk=second_chunk, score=0.91),
+    ]
+
+    insufficient_plan = AnswerPlan(
+        has_sufficient_context=False,
+        facts=[],
+    )
+    sufficient_plan = AnswerPlan(
+        has_sufficient_context=True,
+        facts=[
+            ExtractedFact(
+                text="Допълнителният източник съдържа отговора.",
+                source_position=2,
+            )
+        ],
+    )
+
+    fact_extractor = Mock(spec=FactExtractor)
+    fact_extractor.extract = AsyncMock(side_effect=[insufficient_plan, sufficient_plan])
+    answer_generator = Mock(spec=AnswerGenerator)
+    answer_generator.generate = AsyncMock(
+        return_value="Отговорът е в допълнителния източник. [Source 2]"
+    )
+
+    service = RagAnswerService(
+        search_engine=search_engine,
+        fact_extractor=fact_extractor,
+        answer_generator=answer_generator,
+    )
+
+    result = asyncio.run(
+        service.answer(
+            question="Къде е отговорът?",
+            language=DocumentLanguage.BULGARIAN,
+        )
+    )
+
+    assert fact_extractor.extract.await_count == 2
+    assert fact_extractor.extract.await_args_list[0].kwargs["chunks"] == (first_chunk,)
+    assert fact_extractor.extract.await_args_list[1].kwargs["chunks"] == (
+        first_chunk,
+        second_chunk,
+    )
+    assert result.sources[0].position == 2

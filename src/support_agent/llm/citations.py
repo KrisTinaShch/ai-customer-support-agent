@@ -1,11 +1,11 @@
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from support_agent.rag.schemas import KnowledgeChunk
 
 CITATION_PATTERN = re.compile(
-    r"\[Source\s+(\d+)\]",
+    r"\[Source\s+([^\]]+)\]",
     flags=re.IGNORECASE,
 )
 
@@ -28,10 +28,11 @@ def resolve_citations(
     *,
     answer: str,
     chunks: Sequence[KnowledgeChunk],
+    allowed_positions: Collection[int] | None = None,
 ) -> tuple[CitedSource, ...]:
-    citation_positions = [int(match) for match in CITATION_PATTERN.findall(answer)]
+    citation_labels = CITATION_PATTERN.findall(answer)
 
-    if not citation_positions:
+    if not citation_labels:
         raise MissingCitationError(
             "Generated answer does not contain source citations."
         )
@@ -39,11 +40,24 @@ def resolve_citations(
     cited_sources: list[CitedSource] = []
     seen_positions: set[int] = set()
 
-    for position in citation_positions:
+    for label in citation_labels:
+        if not label.isascii() or not label.isdigit():
+            raise InvalidCitationError(
+                f"Generated answer contains an invalid source label: [Source {label}]."
+            )
+
+        position = int(label)
+
         if position < 1 or position > len(chunks):
             raise InvalidCitationError(
                 f"Generated answer references Source {position}, "
                 f"but only {len(chunks)} sources were provided."
+            )
+
+        if allowed_positions is not None and position not in allowed_positions:
+            raise InvalidCitationError(
+                f"Generated answer references Source {position}, "
+                "but that source was not selected for the answer plan."
             )
 
         if position in seen_positions:

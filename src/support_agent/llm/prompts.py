@@ -16,8 +16,11 @@ Follow these rules:
 - Prefer context sections that directly match the user's intent.
 - Do not include related information that does not directly answer the question.
 - Use the smallest number of sources needed to support the answer.
+- Use only the facts listed in Context facts.
 - Cite supporting sources using the format [Source N].
 - Cite only sources that appear in the provided context.
+- Copy every [Source N] label exactly as it appears in Context facts.
+- Never change a source number or create a new source label.
 - If the context does not contain the answer, clearly say that there is not enough information.
 - Keep the answer concise and helpful.
 """.strip()
@@ -31,6 +34,10 @@ Follow these rules:
 - Extract every fact directly needed to answer every part of the question.
 - Keep separate requirements as separate facts.
 - Ignore related information that does not directly answer the question.
+- Sources are ordered from most relevant to least relevant.
+- Prefer facts from earlier sources.
+- If an earlier source fully answers the question, do not extract facts from later sources.
+- Do not extract duplicate or overlapping facts from multiple sources.
 - Write each fact in the same language as the question.
 - Set source_position to the number N from the supporting [Source N].
 - Set has_sufficient_context to true only when the extracted facts are enough to answer the question.
@@ -88,6 +95,26 @@ def build_answer_from_plan_prompt(
         f"Context status: {context_status}\n\n"
         f"Context facts:\n{facts_text}\n\n"
         f"Question:\n{cleaned_question}"
+    )
+
+
+def build_citation_retry_prompt(
+    *,
+    user_prompt: str,
+    allowed_source_positions: Sequence[int],
+) -> str:
+    allowed_labels = ", ".join(
+        f"[Source {position}]" for position in allowed_source_positions
+    )
+
+    return (
+        f"{user_prompt}\n\n"
+        "Citation correction:\n"
+        "The previous response was rejected because its citations were "
+        "missing or invalid. Generate the answer again.\n"
+        f"Allowed citation labels: {allowed_labels}.\n"
+        "Copy only these labels exactly. Do not invent, alter, or negate "
+        "a source number."
     )
 
 

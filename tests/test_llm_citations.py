@@ -81,3 +81,37 @@ def test_resolve_citations_rejects_invalid_position(
             answer=answer,
             chunks=chunks,
         )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Invalid negative label [Source -3].",
+        "Invalid text label [Source three].",
+        "Invalid decimal label [Source 1.5].",
+    ],
+)
+def test_resolve_citations_rejects_malformed_label(answer: str) -> None:
+    with pytest.raises(
+        InvalidCitationError,
+        match="invalid source label",
+    ):
+        resolve_citations(
+            answer=answer,
+            chunks=[Mock(spec=KnowledgeChunk)],
+        )
+
+
+def test_resolve_citations_rejects_source_outside_answer_plan() -> None:
+    with pytest.raises(
+        InvalidCitationError,
+        match="not selected for the answer plan",
+    ):
+        resolve_citations(
+            answer="Extra detail [Source 2].",
+            chunks=[
+                Mock(spec=KnowledgeChunk),
+                Mock(spec=KnowledgeChunk),
+            ],
+            allowed_positions={1},
+        )
